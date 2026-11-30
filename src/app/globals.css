@@ -1,26 +1,169 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --studio-ink: #0b0c10;
+  --studio-charcoal: #1f2937;
+  --studio-slate: #4b5563;
+  --studio-crimson: #e02b20;
+  --studio-crimson-deep: #991b1b;
+  --studio-teal: #0d9488;
+  --studio-emerald: #059669;
+  --studio-gold: #d97706;
+  --studio-cobalt: #1d4ed8;
+  --studio-gallery: #ffffff;
+  --studio-alabaster: #f6f5f0;
+  --studio-hairline: #e5e2d9;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--studio-gallery);
+  --color-foreground: var(--studio-ink);
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), ui-sans-serif, sans-serif;
+  --font-serif: var(--font-cinzel), Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: #ffffff;
+  color: #0b0c10;
+  scroll-behavior: auto;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #ffffff;
+  color: #0b0c10;
+  font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: #e02b20;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   ArenaNet Signature Living-Paint Clipped Typography
+   ========================================================================== */
+@keyframes paintDrift {
+  0% {
+    background-position: 0% 45%;
+  }
+  50% {
+    background-position: 100% 55%;
+  }
+  100% {
+    background-position: 0% 45%;
+  }
+}
+
+.text-painted-living {
+  color: #16181f;
+  background-image: url("/art/paint-headline-texture.png");
+  background-size: 165% 165%;
+  background-position: 20% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: paintDrift 22s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Seamless Multiply + Ragged Feather Mask for Pure #FFFFFF Concept Art
+   ========================================================================== */
+.art-seamless-multiply {
+  mix-blend-mode: multiply;
+  -webkit-mask-image: radial-gradient(
+    ellipse 94% 92% at 50% 50%,
+    #000000 72%,
+    rgba(0, 0, 0, 0.85) 86%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 94% 92% at 50% 50%,
+    #000000 72%,
+    rgba(0, 0, 0, 0.85) 86%,
+    transparent 100%
+  );
+}
+
+.art-gate-multiply {
+  mix-blend-mode: multiply;
+}
+
+/* ==========================================================================
+   Navbar 4-Bar Studio Soundwave Equalizer Animation
+   ========================================================================== */
+@keyframes eqPulse1 {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+@keyframes eqPulse2 {
+  0%, 100% { transform: scaleY(0.85); }
+  45% { transform: scaleY(0.25); }
+  75% { transform: scaleY(1); }
+}
+@keyframes eqPulse3 {
+  0%, 100% { transform: scaleY(0.45); }
+  35% { transform: scaleY(1); }
+  70% { transform: scaleY(0.3); }
+}
+@keyframes eqPulse4 {
+  0%, 100% { transform: scaleY(0.7); }
+  55% { transform: scaleY(0.3); }
+  85% { transform: scaleY(0.95); }
+}
+
+.eq-bar-1 { animation: eqPulse1 0.95s ease-in-out infinite; }
+.eq-bar-2 { animation: eqPulse2 0.78s ease-in-out infinite; }
+.eq-bar-3 { animation: eqPulse3 1.05s ease-in-out infinite; }
+.eq-bar-4 { animation: eqPulse4 0.84s ease-in-out infinite; }
+
+/* Custom fine-art range slider for Detention Simulator */
+input[type="range"].studio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #0d9488 0%, #0d9488 26%, #d97706 52%, #e02b20 100%);
+  outline: none;
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #0b0c10;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(11, 12, 16, 0.35);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.16);
+  background: #e02b20;
+}
+
+input[type="range"].studio-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #0b0c10;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(11, 12, 16, 0.35);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-painted-living {
+    animation: none;
+  }
+  .eq-bar-1, .eq-bar-2, .eq-bar-3, .eq-bar-4 {
+    animation: none;
+  }
 }
