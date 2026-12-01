@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { Container, Database, FileSpreadsheet, ShieldCheck } from "lucide-react";
 import { useSound } from "@/components/providers/SoundProvider";
 import { cn } from "@/lib/utils";
 
@@ -33,63 +32,68 @@ export function DetentionSimulator() {
 
   const statusLabel =
     chargeableDays === 0
-      ? "WITHIN 5D FREETIME"
+      ? "Within 5d freetime"
       : tier2Days === 0
-      ? "TIER 1 DETENTION ACTIVE"
-      : "TIER 2 ESCALATED + JASPER INVOICE READY";
+      ? "Tier 1 detention"
+      : "Tier 2 escalated";
 
   const activeSqlDepth =
     chargeableDays === 0 ? 2 : tier2Days === 0 ? 4 : 5;
 
   return (
-    <div className="border border-[#0B0C10]/15 bg-white/95 p-4 shadow-[0_12px_32px_-12px_rgba(11,12,16,0.18)] backdrop-blur-md">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E2D9] pb-2.5">
-        <div className="flex items-center gap-2">
-          <Container className="h-4 w-4 text-[#0D9488]" />
-          <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#0B0C10] uppercase">
-            LIVE DETENTION &amp; FREETIME SIMULATOR
-          </span>
-        </div>
+    <div className="border-y border-neutral-200 py-3.5">
+      {/* Specification Header + Minimal Underline Size Tabs */}
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 pb-2">
+        <span className="font-serif text-[10px] font-semibold tracking-[0.22em] text-[#0B0C10] uppercase">
+          Detention &amp; Freetime Ledger
+        </span>
 
-        {/* 20ft / 40ft Container Toggle */}
-        <div className="flex items-center border border-[#0B0C10]/15 bg-[#F6F5F0] p-0.5">
-          {(["20ft", "40ft"] as const).map((size) => (
-            <button
-              key={size}
-              type="button"
-              onClick={() => {
-                playPinPluck(size === "20ft" ? 1 : 3);
-                setContainerSize(size);
-              }}
-              className={cn(
-                "cursor-pointer px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors",
-                containerSize === size
-                  ? "bg-[#0B0C10] text-white"
-                  : "text-[#4B5563] hover:text-[#0B0C10]"
-              )}
-            >
-              {size}
-            </button>
-          ))}
+        <div className="-mb-[9px] flex items-center gap-4" role="group" aria-label="Container size">
+          {(["20ft", "40ft"] as const).map((size) => {
+            const isActive = containerSize === size;
+            return (
+              <button
+                key={size}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => {
+                  playPinPluck(size === "20ft" ? 1 : 3);
+                  setContainerSize(size);
+                }}
+                className={cn(
+                  "cursor-pointer border-b-2 pb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E02B20]",
+                  isActive
+                    ? "border-[#E02B20] text-[#0B0C10]"
+                    : "border-transparent text-neutral-400 hover:text-[#0B0C10]"
+                )}
+              >
+                {size}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Container Days Slider */}
+      {/* Container Usage Duration Slider */}
       <div className="mt-3.5">
-        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="font-medium text-[#374151]">
-            Container Usage Duration:{" "}
-            <strong className="font-mono text-[#0B0C10]">{daysUsed} days</strong>{" "}
-            <span className="text-[#6B7280]">(Freetime: {FREETIME_DAYS}d)</span>
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+          <span className="text-xs text-neutral-600">
+            Usage Duration{" "}
+            <strong className="ml-1 font-mono tabular-nums text-[#0B0C10]">
+              {daysUsed}d
+            </strong>{" "}
+            <span className="font-mono text-[11px] text-neutral-400">
+              / {FREETIME_DAYS}d free
+            </span>
           </span>
           <span
             className={cn(
-              "border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.12em]",
+              "font-mono text-[10px] font-semibold tracking-[0.14em] uppercase",
               chargeableDays === 0
-                ? "border-[#99F6E4] bg-[#F0FDFA] text-[#0F766E]"
+                ? "text-[#0D9488]"
                 : tier2Days === 0
-                ? "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]"
-                : "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]"
+                ? "text-[#0B0C10]"
+                : "text-[#E02B20]"
             )}
           >
             {statusLabel}
@@ -109,70 +113,84 @@ export function DetentionSimulator() {
           }}
           className="studio-slider w-full cursor-pointer"
         />
-        <div className="mt-1 flex justify-between font-mono text-[10px] text-[#6B7280]">
+        <div className="mt-1.5 flex justify-between font-mono text-[10px] tabular-nums text-neutral-400">
           <span>1d</span>
-          <span className="font-semibold text-[#0D9488]">5d Freetime</span>
-          <span>10d Tier 1</span>
-          <span>20d Escalated</span>
+          <span className="text-[#0D9488]">5d freetime</span>
+          <span>10d tier 1</span>
+          <span>20d</span>
         </div>
       </div>
 
-      {/* Live Multi-Entity SQL Join Chain */}
-      <div className="mt-3.5 border-t border-[#E5E2D9] pt-3">
-        <div className="mb-2 flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-[#4B5563]">
-          <Database className="h-3 w-3 text-[#0D9488]" />
-          <span>MULTI-ENTITY SQL JOIN PIPELINE</span>
+      {/* Open Multi-Entity SQL Join Chain */}
+      <div className="mt-3.5 border-t border-neutral-200 pt-2.5">
+        <div className="mb-1.5 font-mono text-[9px] font-medium tracking-[0.2em] text-neutral-400 uppercase">
+          SQL Join Pipeline
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px]">
           {SQL_ENTITIES.map((entity, idx) => {
             const lit = idx < activeSqlDepth;
             return (
-              <span
-                key={entity.key}
-                className={cn(
-                  "border px-2 py-0.5 font-mono text-[10px] font-medium transition-all",
-                  lit
-                    ? "border-[#0D9488] bg-[#0D9488]/10 text-[#0F766E]"
-                    : "border-[#E5E2D9] bg-[#F6F5F0] text-[#9CA3AF]"
+              <React.Fragment key={entity.key}>
+                {idx > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className={lit ? "text-neutral-400" : "text-neutral-200"}
+                  >
+                    →
+                  </span>
                 )}
-              >
-                {entity.label}
-              </span>
+                <span
+                  className={cn(
+                    "transition-colors",
+                    lit
+                      ? "border-b border-[#0D9488]/60 pb-px font-medium text-[#0B0C10]"
+                      : "text-neutral-300"
+                  )}
+                >
+                  {entity.label}
+                </span>
+              </React.Fragment>
             );
           })}
         </div>
       </div>
 
-      {/* Live Tariff & JasperReports Invoice Output */}
-      <div className="mt-3 grid grid-cols-1 gap-2 border-t border-[#E5E2D9] pt-3 sm:grid-cols-3">
-        <div className="bg-[#F6F5F0] px-2.5 py-2">
-          <div className="font-mono text-[10px] text-[#6B7280]">CHARGEABLE</div>
-          <div className="font-mono text-sm font-bold text-[#0B0C10]">
-            {chargeableDays}d{" "}
-            <span className="text-[11px] font-normal text-[#4B5563]">
-              ({containerSize})
+      {/* Open 3-Column Specification Ledger Output */}
+      <div className="mt-3.5 grid grid-cols-1 divide-y divide-neutral-200 border-t border-neutral-200 pt-3 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="pb-2.5 sm:pb-0 sm:pr-3">
+          <div className="font-mono text-[9px] font-medium tracking-[0.18em] text-neutral-400 uppercase">
+            Chargeable
+          </div>
+          <div className="mt-1 flex items-baseline gap-1.5">
+            <span className="font-display text-2xl font-bold leading-none tabular-nums text-[#0B0C10]">
+              {chargeableDays}d
+            </span>
+            <span className="font-mono text-[10px] text-neutral-500">
+              {containerSize}
             </span>
           </div>
         </div>
-        <div className="bg-[#F6F5F0] px-2.5 py-2">
-          <div className="font-mono text-[10px] text-[#6B7280]">
-            SIMULATED + 11% TAX
+
+        <div className="py-2.5 sm:px-3 sm:py-0">
+          <div className="font-mono text-[9px] font-medium tracking-[0.18em] text-neutral-400 uppercase">
+            Est. + 11% Tax
           </div>
-          <div className="font-mono text-sm font-bold text-[#0B0C10]">
+          <div className="mt-1 font-display text-2xl font-bold leading-none tabular-nums text-[#0B0C10]">
             USD {totalAmount.toLocaleString()}
           </div>
         </div>
-        <div className="flex items-center gap-2 bg-[#0B0C10] px-2.5 py-2 text-white">
-          {chargeableDays > 0 ? (
-            <FileSpreadsheet className="h-4 w-4 shrink-0 text-[#F59E0B]" />
-          ) : (
-            <ShieldCheck className="h-4 w-4 shrink-0 text-[#14B8A6]" />
-          )}
-          <div className="font-mono text-[10px] leading-tight">
-            <div className="text-white/65">JASPERREPORTS</div>
-            <div className="font-semibold text-white">
-              {chargeableDays > 0 ? "INVOICE + REST SYNC" : "NO CHARGE DRAFT"}
-            </div>
+
+        <div className="pt-2.5 sm:pl-3 sm:pt-0">
+          <div className="font-mono text-[9px] font-medium tracking-[0.18em] text-neutral-400 uppercase">
+            JasperReports
+          </div>
+          <div
+            className={cn(
+              "mt-1 font-mono text-[11px] font-semibold leading-snug",
+              chargeableDays > 0 ? "text-[#E02B20]" : "text-[#0D9488]"
+            )}
+          >
+            {chargeableDays > 0 ? "Invoice + REST Sync" : "No Charge Draft"}
           </div>
         </div>
       </div>

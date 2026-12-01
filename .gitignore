@@ -39,3 +39,16 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# ai skills & prompts
+.agents/
+.agent/
+.claude/
+.cursor/
+.gemini/
+.prompts/
+skills-lock.json
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+*.prompt.md

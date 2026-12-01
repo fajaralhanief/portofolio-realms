@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import { Volume2, VolumeX, Menu, X } from "lucide-react";
 import { useSound } from "@/components/providers/SoundProvider";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
-import { PROFILE } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -46,29 +45,51 @@ export function StudioNavbar() {
     return () => clearInterval(id);
   }, []);
 
-  // Track active navigation section via IntersectionObserver
+  // Track active navigation section via viewport-anchor scroll-spy
+  // Keeps REALMS active across 0%–100% of the pinned #depth-world Z-tunnel.
   useEffect(() => {
-    const ids = ["depth-world", "philosophy", "arsenal", "trajectory", "contact"];
-    const elements = ids
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
+    const ids = ["depth-world", "philosophy", "arsenal", "trajectory", "contact"] as const;
+    let rafId = 0;
 
-    if (!elements.length) return;
+    const updateActiveSection = () => {
+      rafId = 0;
+      const probeY = Math.min(220, Math.round(window.innerHeight * 0.28));
+      const depthWorldEl = document.getElementById("depth-world");
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          setActiveHref(`#${visible[0].target.id}`);
+      let nextHref = "#depth-world";
+      if (depthWorldEl && depthWorldEl.getBoundingClientRect().bottom > probeY) {
+        nextHref = "#depth-world";
+      } else if (
+        window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 24
+      ) {
+        nextHref = "#contact";
+      } else {
+        for (const id of ids) {
+          const el = document.getElementById(id);
+          if (el && el.getBoundingClientRect().top <= probeY) {
+            nextHref = `#${id}`;
+          }
         }
-      },
-      { threshold: [0.15, 0.4, 0.7], rootMargin: "-64px 0px -35% 0px" }
-    );
+      }
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+      setActiveHref((prev) => (prev === nextHref ? prev : nextHref));
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(updateActiveSection);
+    };
+
+    updateActiveSection();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+    };
   }, []);
 
   const handleNavClick = (href: string) => {
@@ -81,23 +102,19 @@ export function StudioNavbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#0B0C10]/96 text-white backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* ArenaNet-inspired Studio Monogram */}
+        {/* ArenaNet-inspired Studio Wordmark */}
         <button
           type="button"
           onClick={() => handleNavClick("#depth-world")}
-          className="group flex cursor-pointer items-center gap-3 text-left"
+          className="group flex cursor-pointer items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E02B20]"
         >
-          <span className="flex h-8 w-8 items-center justify-center border border-[#E02B20] bg-[#E02B20]/15 font-serif text-xs font-bold text-[#E02B20] transition-colors group-hover:bg-[#E02B20] group-hover:text-white">
-            FA
+          <span
+            aria-hidden="true"
+            className="h-4 w-[2px] bg-[#E02B20] transition-transform duration-300 group-hover:scale-y-125"
+          />
+          <span className="font-serif text-[13px] font-semibold tracking-[0.28em] text-white uppercase">
+            FAJAR ALHANIEF
           </span>
-          <div className="flex flex-col">
-            <span className="font-mono text-xs font-semibold tracking-[0.22em] text-white">
-              {PROFILE.monogram}
-            </span>
-            <span className="hidden text-[10px] tracking-[0.14em] text-white/55 sm:block">
-              ENTERPRISE &amp; MARITIME ARCHITECTURE
-            </span>
-          </div>
         </button>
 
         {/* Primary Desktop Links */}
@@ -110,33 +127,31 @@ export function StudioNavbar() {
                 type="button"
                 onClick={() => handleNavClick(item.href)}
                 className={cn(
-                  "relative cursor-pointer px-3.5 py-2 font-serif text-[11px] font-semibold tracking-[0.22em] transition-colors",
-                  isActive ? "text-white" : "text-white/65 hover:text-white"
+                  "relative cursor-pointer px-3.5 py-2 font-serif text-[11px] font-medium tracking-[0.24em] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E02B20]",
+                  isActive ? "text-white" : "text-white/55 hover:text-white"
                 )}
               >
                 {item.label}
                 {isActive && (
-                  <span className="absolute inset-x-3 bottom-0 h-[2px] bg-[#E02B20]" />
+                  <span className="absolute inset-x-3.5 bottom-0 h-[1.5px] bg-[#E02B20]" />
                 )}
               </button>
             );
           })}
         </nav>
 
-        {/* Right Telemetry + Live Soundwave Equalizer HUD */}
-        <div className="flex items-center gap-3 sm:gap-4">
-          {/* Live WIB Clock & Availability Status */}
-          <div className="hidden items-center gap-3 border-r border-white/12 pr-4 xl:flex">
-            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.12em] text-emerald-400">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34D399]" />
-              OPEN TO IMPACT
-            </span>
-            <span className="font-mono text-[11px] tracking-[0.14em] text-white/65">
-              {wibTime}
-            </span>
-          </div>
+        {/* Right Minimalist Time + Borderless Equalizer */}
+        <div className="flex items-center gap-4">
+          <span className="hidden font-mono text-[11px] tabular-nums tracking-[0.16em] text-white/55 xl:inline">
+            {wibTime}
+          </span>
 
-          {/* Live 4-Bar Soundwave Equalizer Toggle + Volume Popover */}
+          <span
+            aria-hidden="true"
+            className="hidden h-3.5 w-px bg-white/15 xl:inline-block"
+          />
+
+          {/* Borderless 4-Bar Soundwave Equalizer Toggle + Volume Popover */}
           <div
             className="relative"
             onMouseEnter={() => setShowVolumePopover(true)}
@@ -146,67 +161,67 @@ export function StudioNavbar() {
               type="button"
               onClick={toggleMute}
               aria-label={isMuted ? "Unmute studio soundtrack" : "Mute studio soundtrack"}
-              className={cn(
-                "flex cursor-pointer items-center gap-2.5 border px-3 py-1.5 transition-all",
-                !isMuted && isPlaying
-                  ? "border-[#E02B20]/80 bg-[#E02B20]/15 text-white"
-                  : "border-white/20 bg-white/5 text-white/75 hover:border-white/45 hover:text-white"
-              )}
+              className="group flex cursor-pointer items-center gap-2.5 py-1.5 text-white/80 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E02B20]"
             >
-              {/* Animated 4-bar equalizer */}
+              {/* Animated 4-bar minimalist equalizer */}
               <span className="flex h-3.5 items-end gap-[2.5px]" aria-hidden="true">
                 <span
                   className={cn(
-                    "w-[2.5px] origin-bottom rounded-full transition-all",
+                    "w-[2px] origin-bottom transition-all",
                     !isMuted && isPlaying
                       ? "eq-bar-1 h-full bg-[#E02B20]"
-                      : "h-1 bg-white/40"
+                      : "h-1 bg-white/35 group-hover:bg-white/65"
                   )}
                 />
                 <span
                   className={cn(
-                    "w-[2.5px] origin-bottom rounded-full transition-all",
+                    "w-[2px] origin-bottom transition-all",
                     !isMuted && isPlaying
-                      ? "eq-bar-2 h-full bg-[#F59E0B]"
-                      : "h-1.5 bg-white/40"
+                      ? "eq-bar-2 h-full bg-white"
+                      : "h-1.5 bg-white/35 group-hover:bg-white/65"
                   )}
                 />
                 <span
                   className={cn(
-                    "w-[2.5px] origin-bottom rounded-full transition-all",
+                    "w-[2px] origin-bottom transition-all",
                     !isMuted && isPlaying
                       ? "eq-bar-3 h-full bg-[#E02B20]"
-                      : "h-1 bg-white/40"
+                      : "h-1 bg-white/35 group-hover:bg-white/65"
                   )}
                 />
                 <span
                   className={cn(
-                    "w-[2.5px] origin-bottom rounded-full transition-all",
+                    "w-[2px] origin-bottom transition-all",
                     !isMuted && isPlaying
-                      ? "eq-bar-4 h-full bg-[#14B8A6]"
-                      : "h-1.5 bg-white/40"
+                      ? "eq-bar-4 h-full bg-white/80"
+                      : "h-1.5 bg-white/35 group-hover:bg-white/65"
                   )}
                 />
               </span>
-              <span className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase">
-                {!isMuted && isPlaying ? "AUDIO ON" : "MUTED"}
+              <span
+                className={cn(
+                  "font-mono text-[10px] font-medium tracking-[0.2em] uppercase transition-colors",
+                  !isMuted && isPlaying ? "text-white" : "text-white/50 group-hover:text-white/85"
+                )}
+              >
+                {!isMuted && isPlaying ? "SOUND" : "MUTED"}
               </span>
             </button>
 
             {/* Volume Control Popover */}
             {showVolumePopover && (
               <div className="absolute right-0 top-full z-50 pt-2">
-                <div className="w-48 border border-white/15 bg-[#0B0C10] p-3.5 shadow-2xl">
-                  <div className="mb-2 flex items-center justify-between font-mono text-[10px] tracking-[0.16em] text-white/70">
+                <div className="w-48 border border-white/12 bg-[#0B0C10]/98 p-3.5 shadow-xl">
+                  <div className="mb-2 flex items-center justify-between font-mono text-[10px] tracking-[0.16em] text-white/65">
                     <span className="inline-flex items-center gap-1.5">
                       {isMuted ? (
-                        <VolumeX className="h-3.5 w-3.5 text-white/50" />
+                        <VolumeX className="h-3.5 w-3.5 text-white/45" />
                       ) : (
                         <Volume2 className="h-3.5 w-3.5 text-[#E02B20]" />
                       )}
-                      STUDIO GAIN
+                      GAIN
                     </span>
-                    <span className="text-white">{Math.round(volume * 100)}%</span>
+                    <span className="tabular-nums text-white">{Math.round(volume * 100)}%</span>
                   </div>
                   <input
                     type="range"
@@ -215,7 +230,7 @@ export function StudioNavbar() {
                     value={Math.round(volume * 100)}
                     onChange={(e) => setVolume(Number(e.target.value) / 100)}
                     aria-label="Master studio audio volume"
-                    className="h-1.5 w-full cursor-pointer accent-[#E02B20]"
+                    className="h-1 w-full cursor-pointer accent-[#E02B20]"
                   />
                 </div>
               </div>
@@ -227,7 +242,7 @@ export function StudioNavbar() {
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
-            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center border border-white/20 text-white lg:hidden"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center text-white/80 transition-colors hover:text-white lg:hidden"
           >
             {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -237,12 +252,9 @@ export function StudioNavbar() {
       {/* Mobile Menu Drawer */}
       {mobileMenuOpen && (
         <div className="border-t border-white/10 bg-[#0B0C10] px-5 py-4 lg:hidden">
-          <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-3 font-mono text-[11px]">
-            <span className="inline-flex items-center gap-1.5 text-emerald-400">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              OPEN TO IMPACT
-            </span>
-            <span className="text-white/65">{wibTime}</span>
+          <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-3 font-mono text-[11px] text-white/55">
+            <span className="tracking-[0.2em] uppercase">JAKARTA</span>
+            <span className="tabular-nums tracking-[0.14em]">{wibTime}</span>
           </div>
           <nav className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => (
@@ -251,13 +263,13 @@ export function StudioNavbar() {
                 type="button"
                 onClick={() => handleNavClick(item.href)}
                 className={cn(
-                  "flex items-center justify-between py-2.5 text-left font-serif text-xs font-semibold tracking-[0.22em]",
-                  activeHref === item.href ? "text-[#E02B20]" : "text-white/80"
+                  "flex items-center justify-between py-2.5 text-left font-serif text-xs font-medium tracking-[0.24em]",
+                  activeHref === item.href ? "text-white" : "text-white/60"
                 )}
               >
                 <span>{item.label}</span>
                 {activeHref === item.href && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#E02B20]" />
+                  <span className="h-[1.5px] w-4 bg-[#E02B20]" />
                 )}
               </button>
             ))}

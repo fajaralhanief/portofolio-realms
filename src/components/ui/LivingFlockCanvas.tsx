@@ -38,6 +38,26 @@ interface PaintEmber {
   wobble: number;
 }
 
+interface WindRibbon {
+  angle: number;
+  dist: number;
+  speed: number;
+  length: number;
+  curve: number;
+  lineWidth: number;
+  colorRgb: string;
+  alpha: number;
+}
+
+interface SpeedMote {
+  angle: number;
+  dist: number;
+  speed: number;
+  size: number;
+  colorRgb: string;
+  alpha: number;
+}
+
 const BUTTERFLY_PALETTES: Array<[string, string]> = [
   ["#E02B20", "#F59E0B"],
   ["#0D9488", "#38BDF8"],
@@ -46,8 +66,15 @@ const BUTTERFLY_PALETTES: Array<[string, string]> = [
 ];
 
 const EMBER_COLORS = ["#E02B20", "#D97706", "#0D9488", "#1E3A8A", "#1F2937"];
+const WIND_COLORS_RGB = ["11, 12, 16", "224, 43, 32", "13, 148, 136", "217, 119, 6"];
 
-export function LivingFlockCanvas({ className = "" }: { className?: string }) {
+export function LivingFlockCanvas({
+  className = "",
+  diveFactorRef,
+}: {
+  className?: string;
+  diveFactorRef?: React.MutableRefObject<number>;
+}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const { scrollVelocityRef } = useSmoothScroll();
 
@@ -84,6 +111,11 @@ export function LivingFlockCanvas({ className = "" }: { className?: string }) {
     const butterflyCount = isMobile ? 6 : 12;
     const birdCount = isMobile ? 4 : 8;
     const emberCount = isMobile ? 16 : 32;
+    const windRibbonCount = isMobile ? 8 : 18;
+    const speedMoteCount = isMobile ? 10 : 26;
+
+    let smoothedSpeed = 0;
+    let smoothedDir = 1;
 
     const butterflies: Butterfly[] = Array.from({ length: butterflyCount }, (_, i) => {
       const [colorA, colorB] = BUTTERFLY_PALETTES[i % BUTTERFLY_PALETTES.length];
@@ -121,6 +153,26 @@ export function LivingFlockCanvas({ className = "" }: { className?: string }) {
       color: EMBER_COLORS[i % EMBER_COLORS.length],
       alpha: 0.22 + Math.random() * 0.45,
       wobble: Math.random() * Math.PI * 2,
+    }));
+
+    const windRibbons: WindRibbon[] = Array.from({ length: windRibbonCount }, (_, i) => ({
+      angle: Math.random() * Math.PI * 2,
+      dist: 0.08 + Math.random() * 1.04,
+      speed: 0.008 + Math.random() * 0.012,
+      length: 55 + Math.random() * 90,
+      curve: (Math.random() - 0.5) * 56,
+      lineWidth: 1.2 + Math.random() * 2.0,
+      colorRgb: WIND_COLORS_RGB[i % WIND_COLORS_RGB.length],
+      alpha: 0.12 + Math.random() * 0.22,
+    }));
+
+    const speedMotes: SpeedMote[] = Array.from({ length: speedMoteCount }, (_, i) => ({
+      angle: Math.random() * Math.PI * 2,
+      dist: 0.1 + Math.random() * 1.05,
+      speed: 0.01 + Math.random() * 0.016,
+      size: 1.4 + Math.random() * 1.8,
+      colorRgb: WIND_COLORS_RGB[i % WIND_COLORS_RGB.length],
+      alpha: 0.16 + Math.random() * 0.26,
     }));
 
     const onPointerMove = (e: PointerEvent) => {
@@ -230,9 +282,102 @@ export function LivingFlockCanvas({ className = "" }: { className?: string }) {
 
       // Scroll surge outward from viewport center when diving along Z-axis
       const rawVel = scrollVelocityRef.current || 0;
-      const scrollSurge = Math.max(-12, Math.min(12, rawVel * 0.14));
+      const absVel = Math.abs(rawVel);
+      const rate = absVel > smoothedSpeed ? Math.min(1, 0.16 * dt) : Math.min(1, 0.06 * dt);
+      smoothedSpeed += (absVel - smoothedSpeed) * rate;
+      if (absVel > 0.25) {
+        const targetDir = rawVel >= 0 ? 1 : -1;
+        smoothedDir += (targetDir - smoothedDir) * Math.min(1, 0.18 * dt);
+      }
+
+      const velIntensity = Math.min(1, Math.max(0, (smoothedSpeed - 1.0) / 14));
+      const diveMod = diveFactorRef
+        ? 0.2 + 0.8 * Math.min(1, Math.max(0, diveFactorRef.current))
+        : 1;
+      const windIntensity = velIntensity * diveMod;
+
+      const scrollSurge = Math.max(
+        -13,
+        Math.min(13, rawVel * (0.14 + 0.1 * windIntensity))
+      );
       const cx = width * 0.5;
       const cy = height * 0.5;
+      const maxR = Math.hypot(cx, cy);
+
+      // 0. True-alpha radial watercolor wind ribbons & ink-wash speed motes during Z-dives
+      if (windIntensity > 0.02) {
+        const stepDir = smoothedDir >= 0 ? 1 : -1;
+
+        for (const r of windRibbons) {
+          r.dist += r.speed * (0.6 + windIntensity * 2.4) * stepDir * dt;
+          if (r.dist > 1.15) r.dist = 0.08;
+          if (r.dist < 0.06) r.dist = 1.12;
+
+          const norm = Math.min(1, Math.max(0, (r.dist - 0.06) / 1.08));
+          const edgeFade = Math.sin(norm * Math.PI);
+          const ribbonAlpha = r.alpha * windIntensity * edgeFade;
+          if (ribbonAlpha <= 0.005) continue;
+
+          const cosA = Math.cos(r.angle);
+          const sinA = Math.sin(r.angle);
+          const rHead = r.dist * maxR;
+          const streakLen = r.length * (0.45 + windIntensity * 0.95);
+          const rTail = Math.max(12, rHead - streakLen);
+
+          const x0 = cx + cosA * rTail;
+          const y0 = cy + sinA * rTail;
+          const x1 = cx + cosA * rHead;
+          const y1 = cy + sinA * rHead;
+
+          const mx = (x0 + x1) * 0.5 - sinA * r.curve * (0.5 + windIntensity * 0.5);
+          const my = (y0 + y1) * 0.5 + cosA * r.curve * (0.5 + windIntensity * 0.5);
+
+          const grad = ctx.createLinearGradient(x0, y0, x1, y1);
+          grad.addColorStop(0, `rgba(${r.colorRgb}, 0)`);
+          grad.addColorStop(0.5, `rgba(${r.colorRgb}, ${ribbonAlpha.toFixed(3)})`);
+          grad.addColorStop(1, `rgba(${r.colorRgb}, 0)`);
+
+          ctx.save();
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = r.lineWidth * (0.8 + windIntensity * 0.6);
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.quadraticCurveTo(mx, my, x1, y1);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        for (const m of speedMotes) {
+          m.dist += m.speed * (0.6 + windIntensity * 2.6) * stepDir * dt;
+          if (m.dist > 1.15) m.dist = 0.08;
+          if (m.dist < 0.06) m.dist = 1.12;
+
+          const norm = Math.min(1, Math.max(0, (m.dist - 0.06) / 1.08));
+          const edgeFade = Math.sin(norm * Math.PI);
+          const moteAlpha = m.alpha * windIntensity * edgeFade;
+          if (moteAlpha <= 0.005) continue;
+
+          const rPos = m.dist * maxR;
+          const mx = cx + Math.cos(m.angle) * rPos;
+          const my = cy + Math.sin(m.angle) * rPos;
+
+          ctx.save();
+          ctx.fillStyle = `rgba(${m.colorRgb}, ${moteAlpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.ellipse(
+            mx,
+            my,
+            m.size * (1.2 + windIntensity * 5.5),
+            m.size * 0.75,
+            m.angle,
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+          ctx.restore();
+        }
+      }
 
       // 1. Drifting ink & gold paint embers
       for (const e of embers) {
@@ -321,7 +466,7 @@ export function LivingFlockCanvas({ className = "" }: { className?: string }) {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerleave", onPointerLeave);
     };
-  }, [scrollVelocityRef]);
+  }, [scrollVelocityRef, diveFactorRef]);
 
   return (
     <canvas

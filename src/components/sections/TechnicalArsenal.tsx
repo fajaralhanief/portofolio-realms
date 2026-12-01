@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { Layers, Building2 } from "lucide-react";
 import {
   ARSENAL_CATEGORIES,
   TECHNICAL_ARSENAL,
@@ -11,84 +10,13 @@ import {
 import { useSound } from "@/components/providers/SoundProvider";
 import { cn } from "@/lib/utils";
 
-const ACCENT_WASH: Record<ArsenalSkill["accent"], string> = {
-  crimson: "rgba(224, 43, 32, 0.10)",
-  teal: "rgba(13, 148, 136, 0.11)",
-  emerald: "rgba(5, 150, 105, 0.11)",
-  gold: "rgba(217, 119, 6, 0.12)",
-  cobalt: "rgba(29, 78, 216, 0.10)",
-};
-
-const ACCENT_BAR: Record<ArsenalSkill["accent"], string> = {
+const ACCENT_INK_BAR: Record<ArsenalSkill["accent"], string> = {
   crimson: "bg-[#E02B20]",
-  teal: "bg-[#0D9488]",
-  emerald: "bg-[#059669]",
-  gold: "bg-[#D97706]",
+  teal: "bg-[#0F766E]",
+  emerald: "bg-[#047857]",
+  gold: "bg-[#B45309]",
   cobalt: "bg-[#1D4ED8]",
 };
-
-function InkWashSkillCard({ skill }: { skill: ArsenalSkill }) {
-  const [spot, setSpot] = useState({ x: 50, y: 50, active: false });
-
-  return (
-    <article
-      onPointerMove={(e) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-        setSpot({
-          x: ((e.clientX - rect.left) / rect.width) * 100,
-          y: ((e.clientY - rect.top) / rect.height) * 100,
-          active: true,
-        });
-      }}
-      onPointerLeave={() => setSpot((prev) => ({ ...prev, active: false }))}
-      className="relative flex flex-col justify-between overflow-hidden border border-[#0B0C10]/12 bg-[#FFFFFF] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0B0C10]/35 hover:shadow-[0_14px_30px_-18px_rgba(11,12,16,0.22)]"
-    >
-      {/* Dynamic Watercolor Ink-Wash Cursor Spotlight */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-        style={{
-          opacity: spot.active ? 1 : 0,
-          background: `radial-gradient(240px circle at ${spot.x}% ${spot.y}%, ${ACCENT_WASH[skill.accent]}, transparent 72%)`,
-        }}
-      />
-
-      <div className="relative z-10">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className={cn("h-2.5 w-2.5 rotate-45", ACCENT_BAR[skill.accent])} />
-            <h3 className="font-display text-2xl font-extrabold tracking-tight text-[#0B0C10] uppercase">
-              {skill.name}
-            </h3>
-          </div>
-          <span className="border border-[#E5E2D9] bg-[#F6F5F0] px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-[#4B5563]">
-            {skill.category}
-          </span>
-        </div>
-
-        <p className="mt-3 text-sm leading-relaxed text-[#374151]">{skill.focus}</p>
-      </div>
-
-      {/* Authentic Organization Cross-References (zero truncation) */}
-      <div className="relative z-10 mt-5 border-t border-[#E5E2D9] pt-3.5">
-        <div className="mb-2 flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-[#6B7280]">
-          <Building2 className="h-3 w-3 text-[#0B0C10]" />
-          <span>DEPLOYED AT</span>
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {skill.organizations.map((org) => (
-            <span
-              key={org}
-              className="border border-[#0B0C10]/12 bg-[#F6F5F0] px-2.5 py-1 text-[11px] font-medium leading-snug text-[#1F2937]"
-            >
-              {org}
-            </span>
-          ))}
-        </div>
-      </div>
-    </article>
-  );
-}
 
 export function TechnicalArsenal() {
   const [selectedCategory, setSelectedCategory] = useState<ArsenalCategory>("All");
@@ -102,34 +30,35 @@ export function TechnicalArsenal() {
   return (
     <section
       id="arsenal"
-      className="relative bg-[#FFFFFF] py-20 text-[#0B0C10] sm:py-28"
+      className="relative border-t border-[#E5E2D9] bg-[#FFFFFF] py-24 text-[#0B0C10] sm:py-32 lg:py-36"
     >
       <div className="mx-auto max-w-[1260px] px-5 sm:px-8">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <Layers className="h-4 w-4 text-[#E02B20]" />
-              <p className="font-serif text-xs font-semibold tracking-[0.32em] text-[#E02B20] uppercase">
-                SANCTUM 02 // TECHNICAL ARSENAL
+        {/* Asymmetric Header */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end lg:gap-10">
+          <div className="lg:col-span-7">
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className="h-px w-6 bg-[#E02B20]" />
+              <p className="font-serif text-[11px] font-semibold tracking-[0.34em] text-[#E02B20] uppercase">
+                TECHNICAL ARSENAL
               </p>
             </div>
-            <h2 className="mt-3 font-display text-4xl font-extrabold leading-[0.98] tracking-tight text-[#0B0C10] uppercase sm:text-5xl">
+            <h2 className="mt-4 text-balance font-display text-4xl font-extrabold leading-[0.98] tracking-[-0.015em] text-[#0B0C10] uppercase sm:text-5xl">
               PRODUCTION-PROVEN STACK, MAPPED TO REAL SYSTEMS.
             </h2>
           </div>
 
-          <p className="max-w-md text-sm leading-relaxed text-[#4B5563]">
+          <p className="text-pretty max-w-[46ch] text-[15px] leading-[1.7] text-[#4B5563] lg:col-span-5 lg:justify-self-end">
             Every technology below is tied directly to real enterprise deployments across
             maritime shipping, HRIS/CMS platforms, FMCG distribution, and software
             engineering foundations.
           </p>
         </div>
 
-        {/* Interactive Category Filter Tabs */}
+        {/* Hairline Editorial Category Tabs */}
         <div
           role="tablist"
           aria-label="Filter technical arsenal by category"
-          className="mt-9 flex flex-wrap gap-2 border-b border-[#E5E2D9] pb-5"
+          className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-[#0B0C10]/14"
         >
           {ARSENAL_CATEGORIES.map((category, idx) => {
             const isActive = selectedCategory === category;
@@ -149,30 +78,95 @@ export function TechnicalArsenal() {
                   setSelectedCategory(category);
                 }}
                 className={cn(
-                  "inline-flex cursor-pointer items-center gap-2 border px-4 py-2 font-serif text-xs font-bold tracking-[0.14em] uppercase transition-all",
+                  "relative inline-flex cursor-pointer items-baseline gap-2 pb-3.5 pt-2 font-serif text-[11px] font-semibold tracking-[0.18em] uppercase transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E02B20]",
                   isActive
-                    ? "border-[#0B0C10] bg-[#0B0C10] text-white shadow-sm"
-                    : "border-[#E5E2D9] bg-[#F6F5F0] text-[#374151] hover:border-[#0B0C10]/40 hover:text-[#0B0C10]"
+                    ? "text-[#0B0C10]"
+                    : "text-[#6B7280] hover:text-[#0B0C10]"
                 )}
               >
                 <span>{category}</span>
                 <span
                   className={cn(
-                    "font-mono text-[10px]",
-                    isActive ? "text-[#E02B20]" : "text-[#6B7280]"
+                    "font-mono text-[10px] tabular-nums",
+                    isActive ? "text-[#E02B20]" : "text-[#9CA3AF]"
                   )}
                 >
-                  {count}
+                  {String(count).padStart(2, "0")}
                 </span>
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 -bottom-px h-[2px] bg-[#E02B20]"
+                  />
+                )}
               </button>
             );
           })}
         </div>
 
-        {/* Ink-Wash Skill Cards Grid */}
-        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {filteredSkills.map((skill) => (
-            <InkWashSkillCard key={skill.name} skill={skill} />
+        {/* Specification Index Column Header */}
+        <div
+          aria-hidden="true"
+          className="mt-8 hidden grid-cols-12 gap-6 border-b border-[#0B0C10]/18 pb-3 font-mono text-[10px] font-medium tracking-[0.2em] text-[#6B7280] uppercase lg:grid"
+        >
+          <div className="col-span-3">TECHNOLOGY</div>
+          <div className="col-span-5">ENGINEERING APPLICATION</div>
+          <div className="col-span-4">PRODUCTION DEPLOYMENTS</div>
+        </div>
+
+        {/* Typographic Specification Ledger */}
+        <div className="divide-y divide-[#E5E2D9] border-b border-[#0B0C10]/16">
+          {filteredSkills.map((skill, index) => (
+            <article
+              key={skill.name}
+              className="group relative -mx-3 grid grid-cols-1 gap-y-3 px-3 py-5 transition-colors duration-200 hover:bg-[#F6F5F0]/80 sm:py-6 lg:grid-cols-12 lg:items-baseline lg:gap-x-6"
+            >
+              {/* Understated Left Hover Ink Accent */}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "absolute bottom-2 left-0 top-2 w-[2px] origin-center scale-y-0 transition-transform duration-200 ease-out group-hover:scale-y-100",
+                  ACCENT_INK_BAR[skill.accent]
+                )}
+              />
+
+              {/* Column 1: Index + Technology Name + Category */}
+              <div className="flex items-baseline gap-4 lg:col-span-3">
+                <span className="w-5 shrink-0 font-mono text-[11px] tabular-nums text-[#9CA3AF]">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <div>
+                  <h3 className="font-display text-[1.55rem] font-bold leading-none tracking-[-0.01em] text-[#0B0C10] uppercase transition-colors duration-200 group-hover:text-[#E02B20] sm:text-[1.7rem]">
+                    {skill.name}
+                  </h3>
+                  <p className="mt-1.5 font-serif text-[10px] font-semibold tracking-[0.22em] text-[#6B7280] uppercase">
+                    {skill.category}
+                  </p>
+                </div>
+              </div>
+
+              {/* Column 2: Engineering Focus */}
+              <p className="text-pretty pl-9 text-[14.5px] leading-[1.65] text-[#2D333F] lg:col-span-5 lg:max-w-[54ch] lg:pl-0">
+                {skill.focus}
+              </p>
+
+              {/* Column 3: Crisp Company Attribution Text (Zero Badge Soup) */}
+              <div className="pl-9 lg:col-span-4 lg:pl-0">
+                <p className="mb-1 font-mono text-[10px] font-medium tracking-[0.16em] text-[#6B7280] uppercase lg:hidden">
+                  DEPLOYED AT
+                </p>
+                <ul className="space-y-1">
+                  {skill.organizations.map((org) => (
+                    <li
+                      key={org}
+                      className="text-[13px] font-medium leading-[1.45] text-[#1F2937]"
+                    >
+                      {org}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </article>
           ))}
         </div>
       </div>

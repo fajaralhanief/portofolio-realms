@@ -2,13 +2,17 @@
 
 import React, { useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { X, Layers, CheckCircle2, Building2, Calendar } from "lucide-react";
+import { X } from "lucide-react";
 import type { DepthRealm } from "@/data/portfolio";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 
 interface RealmBlueprintDrawerProps {
   realm: DepthRealm | null;
   onClose: () => void;
+}
+
+function formatDepthLabel(label: string): string {
+  return label.replace(/\s*\/\/\s*/g, " · ");
 }
 
 export function RealmBlueprintDrawer({ realm, onClose }: RealmBlueprintDrawerProps) {
@@ -45,7 +49,7 @@ export function RealmBlueprintDrawer({ realm, onClose }: RealmBlueprintDrawerPro
             className="absolute inset-0 bg-[#0B0C10]/60 backdrop-blur-xs"
           />
 
-          {/* Slide-over Studio Blueprint Sheet */}
+          {/* Slide-over Studio Monograph Sheet */}
           <motion.div
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
@@ -53,26 +57,29 @@ export function RealmBlueprintDrawer({ realm, onClose }: RealmBlueprintDrawerPro
             transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
             className="relative z-10 flex h-full w-full max-w-2xl flex-col overflow-y-auto bg-[#FFFFFF] text-[#0B0C10] shadow-2xl"
           >
-            {/* Pitch-black ArenaNet Drawer Header */}
-            <div className="sticky top-0 z-20 flex items-center justify-between border-b border-white/10 bg-[#0B0C10] px-6 py-4 text-white">
-              <div className="flex items-center gap-2.5">
-                <Layers className="h-4 w-4 text-[#E02B20]" />
-                <span className="font-mono text-xs font-semibold tracking-[0.2em]">
-                  {realm.code} {"//"} ARCHITECTURAL BLUEPRINT
+            {/* Pitch-Black Studio Drawer Header */}
+            <div className="sticky top-0 z-20 flex items-center justify-between border-b border-white/10 bg-[#0B0C10] px-6 py-4 text-white sm:px-8">
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-[11px] font-semibold tracking-[0.22em] text-white uppercase">
+                  {realm.code}
+                </span>
+                <span aria-hidden="true" className="h-px w-4 bg-[#E02B20]" />
+                <span className="font-serif text-[11px] font-medium tracking-[0.24em] text-white/70 uppercase">
+                  ARCHITECTURAL BLUEPRINT
                 </span>
               </div>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close blueprint drawer"
-                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center border border-white/20 text-white transition-colors hover:border-[#E02B20] hover:bg-[#E02B20]"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center border border-white/15 text-white/85 transition-colors hover:border-[#E02B20] hover:bg-[#E02B20] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E02B20]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* Artwork Preview Banner */}
-            <div className="relative border-b border-[#E5E2D9] bg-[#FFFFFF] px-6 py-5">
+            {/* Concept Artwork Plate */}
+            <div className="relative border-b border-[#E5E2D9] bg-[#FFFFFF] px-6 py-7 sm:px-10">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={realm.artwork}
@@ -82,70 +89,92 @@ export function RealmBlueprintDrawer({ realm, onClose }: RealmBlueprintDrawerPro
             </div>
 
             {/* Complete Non-Truncated Case Study Body */}
-            <div className="flex flex-col gap-6 px-6 py-7 sm:px-8">
+            <div className="flex flex-col gap-9 px-6 py-8 sm:px-10 sm:py-10">
+              {/* Header & Exhibition Metadata Ledger */}
               <div>
-                <p className="font-serif text-xs font-semibold tracking-[0.22em] text-[#E02B20]">
-                  {realm.depthLabel}
-                </p>
-                <h2 className="mt-2 font-display text-3xl font-extrabold leading-[1.02] tracking-tight text-[#0B0C10] uppercase sm:text-4xl">
+                <div className="flex items-center gap-3">
+                  <span aria-hidden="true" className="h-px w-5 bg-[#E02B20]" />
+                  <p className="font-serif text-[11px] font-semibold tracking-[0.26em] text-[#E02B20] uppercase">
+                    {formatDepthLabel(realm.depthLabel)}
+                  </p>
+                </div>
+
+                <h2 className="mt-3 text-balance font-display text-3xl font-extrabold leading-[0.98] tracking-[-0.015em] text-[#0B0C10] uppercase sm:text-[2.45rem]">
                   {realm.title}
                 </h2>
-                <div className="mt-4 flex flex-wrap gap-3 text-xs font-medium text-[#374151]">
-                  <span className="inline-flex items-center gap-1.5 border border-[#E5E2D9] bg-[#F6F5F0] px-3 py-1.5">
-                    <Building2 className="h-3.5 w-3.5 text-[#0B0C10]" />
-                    {realm.company}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 border border-[#E5E2D9] bg-[#F6F5F0] px-3 py-1.5">
-                    <Calendar className="h-3.5 w-3.5 text-[#E02B20]" />
-                    {realm.period}
-                  </span>
-                </div>
-                <p className="mt-3 font-mono text-xs font-semibold tracking-[0.1em] text-[#0B0C10] uppercase">
-                  Role: {realm.role}
-                </p>
+
+                <dl className="mt-6 grid grid-cols-1 gap-4 border-y border-[#0B0C10]/14 py-4 sm:grid-cols-3">
+                  <div>
+                    <dt className="font-mono text-[10px] font-medium tracking-[0.18em] text-[#6B7280] uppercase">
+                      ORGANIZATION
+                    </dt>
+                    <dd className="mt-1 text-[13px] font-semibold leading-snug text-[#0B0C10]">
+                      {realm.company}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-mono text-[10px] font-medium tracking-[0.18em] text-[#6B7280] uppercase">
+                      ROLE
+                    </dt>
+                    <dd className="mt-1 text-[13px] font-semibold leading-snug text-[#0B0C10]">
+                      {realm.role}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-mono text-[10px] font-medium tracking-[0.18em] text-[#6B7280] uppercase">
+                      TENURE
+                    </dt>
+                    <dd className="mt-1 font-mono text-[12px] font-medium text-[#1F2937]">
+                      {realm.period}
+                    </dd>
+                  </div>
+                </dl>
               </div>
 
-              <div className="border-l-2 border-[#E02B20] bg-[#F6F5F0] p-4">
-                <p className="text-sm leading-relaxed text-[#1F2937]">{realm.overview}</p>
-              </div>
+              {/* Editorial Overview Lead */}
+              <p className="text-pretty max-w-[60ch] text-[15.5px] leading-[1.74] text-[#1F2937]">
+                {realm.overview}
+              </p>
 
-              {/* Engineering Highlights */}
+              {/* Key Engineering Deliverables (Numbered Hairline Rows) */}
               <div>
-                <h3 className="font-serif text-xs font-bold tracking-[0.22em] text-[#0B0C10] uppercase">
+                <h3 className="font-serif text-[11px] font-semibold tracking-[0.26em] text-[#6B7280] uppercase">
                   KEY ENGINEERING DELIVERABLES
                 </h3>
-                <ul className="mt-3.5 flex flex-col gap-3">
+                <ol className="mt-4 divide-y divide-[#E5E2D9] border-y border-[#E5E2D9]">
                   {realm.highlights.map((item, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start gap-3 border border-[#E5E2D9] bg-white p-3.5 text-sm leading-relaxed text-[#1F2937]"
+                      className="grid grid-cols-[2rem_1fr] items-baseline gap-3 py-4 text-[14.5px] leading-[1.68] text-[#1F2937]"
                     >
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0D9488]" />
-                      <span>{item}</span>
+                      <span className="font-mono text-[11px] font-semibold tabular-nums text-[#E02B20]">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <span className="text-pretty">{item}</span>
                     </li>
                   ))}
-                </ul>
+                </ol>
               </div>
 
-              {/* Spatial Architecture Nodes Summary */}
+              {/* Spatial Architecture Subsystems (Clean Architectural Hairline Grid) */}
               {realm.pins.length > 0 && (
                 <div>
-                  <h3 className="font-serif text-xs font-bold tracking-[0.22em] text-[#0B0C10] uppercase">
+                  <h3 className="font-serif text-[11px] font-semibold tracking-[0.26em] text-[#6B7280] uppercase">
                     ARCHITECTURAL SUBSYSTEMS
                   </h3>
-                  <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="mt-4 grid grid-cols-1 border-t border-[#E5E2D9] sm:grid-cols-2 sm:gap-x-8">
                     {realm.pins.map((pin) => (
                       <div
                         key={pin.id}
-                        className="border border-[#E5E2D9] bg-[#F6F5F0]/70 p-3.5"
+                        className="border-b border-[#E5E2D9] py-4"
                       >
-                        <div className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#E02B20]">
+                        <div className="font-mono text-[10px] font-medium tracking-[0.18em] text-[#E02B20] uppercase">
                           {pin.category}
                         </div>
-                        <div className="mt-1 font-serif text-xs font-bold text-[#0B0C10]">
+                        <div className="mt-1 font-serif text-[13px] font-bold tracking-[0.04em] text-[#0B0C10]">
                           {pin.label}
                         </div>
-                        <p className="mt-1 text-xs leading-relaxed text-[#4B5563]">
+                        <p className="text-pretty mt-1.5 text-[13px] leading-[1.62] text-[#4B5563]">
                           {pin.detail}
                         </p>
                       </div>
@@ -154,19 +183,21 @@ export function RealmBlueprintDrawer({ realm, onClose }: RealmBlueprintDrawerPro
                 </div>
               )}
 
-              {/* Complete Tech Stack */}
+              {/* Complete Deployed Stack (Typographic Specification Strip) */}
               <div>
-                <h3 className="font-serif text-xs font-bold tracking-[0.22em] text-[#0B0C10] uppercase">
+                <h3 className="font-serif text-[11px] font-semibold tracking-[0.26em] text-[#6B7280] uppercase">
                   DEPLOYED TECHNOLOGY STACK
                 </h3>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {realm.stack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="border border-[#0B0C10]/15 bg-[#0B0C10] px-3 py-1 font-mono text-xs font-medium text-white"
-                    >
-                      {tech}
-                    </span>
+                <div className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-2 border-t border-[#E5E2D9] pt-4 font-mono text-xs font-medium text-[#0B0C10]">
+                  {realm.stack.map((tech, idx) => (
+                    <React.Fragment key={tech}>
+                      <span>{tech}</span>
+                      {idx < realm.stack.length - 1 && (
+                        <span aria-hidden="true" className="text-[#0B0C10]/25">
+                          ·
+                        </span>
+                      )}
+                    </React.Fragment>
                   ))}
                 </div>
               </div>

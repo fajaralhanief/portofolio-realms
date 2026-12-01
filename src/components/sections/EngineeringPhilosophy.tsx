@@ -5,12 +5,13 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
-import { Compass } from "lucide-react";
 import { ENGINEERING_PILLARS } from "@/data/portfolio";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, SplitText);
 }
+
+const ROMAN_NUMERALS = ["I", "II", "III", "IV", "V"] as const;
 
 export function EngineeringPhilosophy() {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -55,19 +56,24 @@ export function EngineeringPhilosophy() {
 
       initSplit();
 
-      // Pillar cards gentle staggered rise
-      gsap.from(".philosophy-pillar-card", {
-        y: 28,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.12,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: ".philosophy-pillars-grid",
-          start: "top 84%",
-          once: true,
-        },
-      });
+      const prefersReduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      if (!prefersReduced) {
+        gsap.from(".philosophy-pillar-card", {
+          y: 18,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.1,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: ".philosophy-pillars-grid",
+            start: "top 84%",
+            once: true,
+          },
+        });
+      }
 
       return () => {
         cancelled = true;
@@ -81,66 +87,86 @@ export function EngineeringPhilosophy() {
     <section
       id="philosophy"
       ref={sectionRef}
-      className="relative bg-[#F6F5F0] py-20 text-[#0B0C10] sm:py-28"
+      className="relative border-t border-[#E5E2D9] bg-[#F6F5F0] py-24 text-[#0B0C10] sm:py-32 lg:py-36"
     >
       <div className="mx-auto max-w-[1260px] px-5 sm:px-8">
-        {/* Eyebrow */}
-        <div className="flex items-center gap-2.5">
-          <Compass className="h-4 w-4 text-[#E02B20]" />
-          <p className="font-serif text-xs font-semibold tracking-[0.32em] text-[#E02B20] uppercase">
-            SANCTUM 01 // ENGINEERING PHILOSOPHY
+        {/* Clean Editorial Eyebrow (No Icon, No // Prefix) */}
+        <div className="flex items-center gap-3">
+          <span aria-hidden="true" className="h-px w-6 bg-[#E02B20]" />
+          <p className="font-serif text-[11px] font-semibold tracking-[0.34em] text-[#E02B20] uppercase">
+            ENGINEERING PHILOSOPHY
           </p>
         </div>
 
         {/* Scroll-Scrubbed SplitText Statement */}
         <h2
           ref={statementRef}
-          className="mt-5 max-w-5xl font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-[#0B0C10] uppercase sm:text-5xl lg:text-6xl"
+          className="mt-6 max-w-5xl text-balance font-display text-4xl font-extrabold leading-[0.98] tracking-[-0.015em] text-[#0B0C10] uppercase sm:text-5xl lg:text-[3.75rem]"
         >
           ENTERPRISE SOFTWARE SHOULD FEEL AS EFFORTLESS AS A PAINTED WORLD — YET
           HOLD FIRM UNDER EVERY BILLING RULE, QUERY JOIN, AND PRODUCTION LOAD.
         </h2>
 
-        <p className="mt-6 max-w-3xl text-base leading-relaxed text-[#374151]">
-          Over four years shipping maritime billing engines, modular HRIS &amp; CMS
-          ecosystems, and FMCG distribution cores, my discipline has centered on
-          turning intricate domain rules into clean, maintainable, and fast fullstack
-          architecture.
-        </p>
+        {/* Asymmetric Editorial Composition: Anchored Thesis + Numbered Hairline Columns */}
+        <div className="mt-14 grid grid-cols-1 gap-12 border-t border-[#0B0C10]/14 pt-10 lg:mt-16 lg:grid-cols-12 lg:gap-12 lg:pt-14">
+          {/* Left Editorial Anchor Column */}
+          <div className="lg:col-span-4 lg:pr-6">
+            <p className="text-pretty max-w-[38ch] text-[15px] leading-[1.75] text-[#374151]">
+              Over four years shipping maritime billing engines, modular HRIS &amp; CMS
+              ecosystems, and FMCG distribution cores, my discipline has centered on
+              turning intricate domain rules into clean, maintainable, and fast fullstack
+              architecture.
+            </p>
 
-        {/* Three ArenaNet Studio Craft Pillars */}
-        <div className="philosophy-pillars-grid mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {ENGINEERING_PILLARS.map((pillar) => (
-            <article
-              key={pillar.index}
-              className="philosophy-pillar-card group relative flex flex-col justify-between border border-[#0B0C10]/12 bg-[#FFFFFF] p-7 shadow-[0_12px_30px_-18px_rgba(11,12,16,0.18)] transition-all duration-300 hover:-translate-y-1 hover:border-[#E02B20]/60"
-            >
-              <div>
-                <div className="flex items-center justify-between border-b border-[#E5E2D9] pb-4">
-                  <span className="font-mono text-2xl font-bold text-[#E02B20]">
-                    {pillar.index}
-                  </span>
-                  <span className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#6B7280] uppercase">
-                    CRAFT PILLAR
-                  </span>
-                </div>
+            <div className="mt-8 border-t border-[#0B0C10]/10 pt-5">
+              <p className="font-mono text-[11px] tracking-[0.16em] text-[#6B7280] uppercase">
+                THREE OPERATING TENETS
+              </p>
+              <p className="mt-1.5 font-serif text-xs tracking-[0.08em] text-[#0B0C10]/75">
+                Precision in domain logic, clarity in system boundaries, longevity in code.
+              </p>
+            </div>
+          </div>
 
-                <h3 className="mt-5 font-display text-2xl font-extrabold tracking-tight text-[#0B0C10] uppercase">
-                  {pillar.title}
-                </h3>
-                <p className="mt-1 font-serif text-[11px] font-semibold tracking-[0.16em] text-[#0D9488]">
-                  {pillar.subtitle}
-                </p>
-                <p className="mt-4 text-sm leading-relaxed text-[#374151]">
-                  {pillar.description}
-                </p>
-              </div>
+          {/* Right Numbered Roman / Numeric Hairline Ledger */}
+          <div className="philosophy-pillars-grid divide-y divide-[#0B0C10]/12 border-b border-[#0B0C10]/12 lg:col-span-8">
+            {ENGINEERING_PILLARS.map((pillar, idx) => {
+              const roman = ROMAN_NUMERALS[idx] ?? pillar.index;
 
-              <div className="mt-6 border-t border-[#E5E2D9] pt-4 font-mono text-[11px] font-medium text-[#4B5563]">
-                {pillar.anchorDomain}
-              </div>
-            </article>
-          ))}
+              return (
+                <article
+                  key={pillar.index}
+                  className="philosophy-pillar-card group grid grid-cols-1 gap-4 py-8 first:pt-0 sm:grid-cols-[5.5rem_1fr] sm:gap-8 sm:py-9"
+                >
+                  {/* Roman + Tabular Numeral Gutter */}
+                  <div className="flex items-baseline gap-3 sm:flex-col sm:gap-1.5">
+                    <span className="font-serif text-3xl font-medium leading-none tracking-[0.04em] text-[#0B0C10] transition-colors duration-200 group-hover:text-[#E02B20]">
+                      {roman}
+                    </span>
+                    <span className="font-mono text-[11px] font-medium tabular-nums tracking-[0.18em] text-[#6B7280]">
+                      {pillar.index}
+                    </span>
+                  </div>
+
+                  {/* Editorial Tenet Content */}
+                  <div>
+                    <h3 className="text-balance font-display text-2xl font-bold leading-[1.04] tracking-[-0.01em] text-[#0B0C10] uppercase sm:text-[1.75rem]">
+                      {pillar.title}
+                    </h3>
+                    <p className="mt-1.5 font-serif text-[11px] font-semibold tracking-[0.2em] text-[#0F766E] uppercase">
+                      {pillar.subtitle}
+                    </p>
+                    <p className="text-pretty mt-3.5 max-w-[60ch] text-[15px] leading-[1.72] text-[#374151]">
+                      {pillar.description}
+                    </p>
+                    <p className="mt-4 font-mono text-[11px] font-medium tracking-[0.06em] text-[#525866]">
+                      {pillar.anchorDomain}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>
