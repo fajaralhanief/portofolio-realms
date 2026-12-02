@@ -78,20 +78,20 @@ export function SamuderaHarborDiorama({
 
           tl.fromTo(
             harborEl,
-            { scale: 1.24, xPercent: 14, yPercent: -3 },
-            { scale: 1.44, xPercent: -16, yPercent: 4, duration: 1 },
+            { scale: 1.22, xPercent: 8, yPercent: -2 },
+            { scale: 1.34, xPercent: -10, yPercent: 2, duration: 1 },
             0
           )
             .fromTo(
               vesselEl,
-              { xPercent: -18, rotation: -0.6 },
-              { xPercent: 18, rotation: 0.5, duration: 1 },
+              { xPercent: -10, rotation: -0.5 },
+              { xPercent: 10, rotation: 0.4, duration: 1 },
               0
             )
             .fromTo(
               wavesEl,
-              { xPercent: 20 },
-              { xPercent: -22, duration: 1 },
+              { xPercent: 6 },
+              { xPercent: -6, duration: 1 },
               0
             );
         }
@@ -106,7 +106,7 @@ export function SamuderaHarborDiorama({
     <div
       ref={stageRef}
       className={cn(
-        "relative aspect-[16/9] w-full overflow-visible select-none",
+        "relative isolate z-0 aspect-[16/9] w-full overflow-hidden select-none lg:overflow-visible",
         className
       )}
     >
@@ -142,7 +142,7 @@ export function SamuderaHarborDiorama({
             loading="eager"
             decoding="async"
             draggable={false}
-            className="h-full w-full translate-y-[8%] object-contain object-center"
+            className="h-full w-full -translate-y-[2%] object-contain object-center lg:translate-y-[8%]"
           />
         </div>
       </div>
@@ -161,7 +161,7 @@ export function SamuderaHarborDiorama({
             loading="eager"
             decoding="async"
             draggable={false}
-            className="h-full w-full translate-y-[25%] object-contain object-center"
+            className="h-full w-full translate-y-[12%] object-contain object-center max-lg:scale-[1.12] lg:translate-y-[25%]"
           />
         </div>
       </div>
