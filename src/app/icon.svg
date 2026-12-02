@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <rect width="64" height="64" fill="#0B0C10" />
+  <rect x="4" y="4" width="56" height="56" stroke="#242731" stroke-width="1.5" />
+  <!-- Geometric FA Studio Monogram -->
+  <path
+    d="M13 14H28.5V19H18.5V25.2H26.2V29.8H18.5V41H13V14Z"
+    fill="#FFFFFF"
+  />
+  <path
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M38 14H43L51 41H45.8L43.7 34H37.3L35.2 41H30L38 14ZM40.5 22.8L38.4 29.6H42.6L40.5 22.8Z"
+    fill="#FFFFFF"
+  />
+  <!-- Crimson Architectural Accent Bar -->
+  <rect x="13" y="46.5" width="38" height="3.5" fill="#E02B20" />
+</svg>

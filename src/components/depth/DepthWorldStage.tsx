@@ -791,12 +791,15 @@ export function DepthWorldStage() {
               {/* Artwork + Interactive Spatial Pins */}
               <div className="relative my-5 w-full bg-white py-2">
                 {realm.index === 1 ? (
-                  <div className="relative aspect-[16/9] w-full overflow-visible">
+                  <div className="relative mb-20 aspect-[16/9] w-full overflow-visible">
                     <SamuderaHarborDiorama
                       alt={realm.artworkAlt}
                       scrollMode="mobile"
                     />
-                    <SpatialPinOverlay pins={realm.pins} />
+                    <SpatialPinOverlay
+                      pins={realm.pins}
+                      calloutClassName="-bottom-16 lg:-bottom-20"
+                    />
                   </div>
                 ) : (
                   <div className="relative min-h-[260px] w-full">
@@ -903,6 +906,7 @@ function DesktopRealmUiPlane({
               pins={realm.pins}
               className="flex items-center justify-center"
               pinsContainerClassName="relative aspect-[16/9] w-full"
+              calloutClassName="-bottom-16 lg:-bottom-20"
             />
           ) : (
             <SpatialPinOverlay pins={realm.pins} />
