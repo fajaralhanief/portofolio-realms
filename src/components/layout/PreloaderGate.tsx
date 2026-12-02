@@ -2,10 +2,14 @@
 
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Volume2, VolumeX, Sparkles } from "lucide-react";
 import { useSound } from "@/components/providers/SoundProvider";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
-import { PROFILE } from "@/data/portfolio";
+
+const SOUNDWAVE_BARS = [
+  { delay: 0, duration: 0.9, frames: [0.35, 1, 0.4] },
+  { delay: 0.15, duration: 0.75, frames: [0.85, 0.3, 1] },
+  { delay: 0.3, duration: 0.95, frames: [0.45, 0.95, 0.35] },
+] as const;
 
 export function PreloaderGate() {
   const { hasEntered, enterWithSound, enterSilently } = useSound();
@@ -48,6 +52,8 @@ export function PreloaderGate() {
     return () => cancelAnimationFrame(rafId);
   }, [hasEntered]);
 
+  const formattedProgress = String(progress).padStart(2, "0");
+
   return (
     <AnimatePresence>
       {!hasEntered && (
@@ -59,98 +65,99 @@ export function PreloaderGate() {
             y: -28,
             transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
           }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#FFFFFF] px-6 text-[#0B0C10]"
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#FFFFFF] px-6 text-[#121418]"
           role="dialog"
           aria-modal="true"
-          aria-label="Enter Fajar Studio Portfolio"
+          aria-label="Enter Muhammad Fajar Alhanief Portfolio"
         >
           {/* Subtle top & bottom ArenaNet pitch-black frame strips */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-[#0B0C10]" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 bg-[#0B0C10]" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-[#0B0C10]" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-[#0B0C10]" />
 
-          {/* Subtle corner registration marks */}
-          <div className="pointer-events-none absolute left-6 top-6 hidden font-mono text-[11px] tracking-[0.22em] text-[#6B7280] sm:block">
-            STUDIO.ENG // BUILD 04
-          </div>
-          <div className="pointer-events-none absolute right-6 top-6 hidden font-mono text-[11px] tracking-[0.22em] text-[#6B7280] sm:block">
-            DEPTH PORTAL READY
-          </div>
-
-          <div className="relative flex w-full max-w-xl flex-col items-center text-center">
-            {/* ArenaNet Serif Eyebrow */}
-            <p className="font-serif text-[11px] font-semibold tracking-[0.36em] text-[#E02B20] uppercase sm:text-xs">
-              {PROFILE.monogram}
+          <div className="relative flex w-full max-w-2xl flex-col items-center text-center">
+            {/* ArenaNet Wide-Tracked Serif Eyebrow */}
+            <p className="font-serif text-[11px] font-semibold tracking-[0.38em] text-[#E02B20] uppercase sm:text-xs">
+              FULLSTACK SOFTWARE ENGINEER
             </p>
 
-            {/* Studio Monogram Heading */}
-            <h1 className="mt-4 font-display text-5xl font-extrabold leading-[0.94] tracking-tight text-[#0B0C10] uppercase sm:text-6xl">
-              MUHAMMAD FAJAR ALHANIEF
+            {/* Museum-Grade Studio Title Card */}
+            <h1 className="mt-5 font-display text-5xl font-extrabold leading-[0.92] tracking-tight text-[#121418] uppercase sm:text-6xl md:text-7xl">
+              MUHAMMAD FAJAR ALHANIEF, S.KOM
             </h1>
-            <p className="mt-2.5 text-sm font-medium text-[#4B5563] sm:text-base">
-              Living Concept-Art Portfolio · Z-Axis Depth World
+            <p className="mt-3.5 text-sm font-normal tracking-[0.02em] text-[#4B5563] sm:text-base">
+              Enterprise Systems, Maritime Billing &amp; API Architecture
             </p>
 
-            {/* Sumi-e Ink Stroke Progress Gauge */}
-            <div className="mt-9 w-full max-w-md">
-              <div className="mb-2 flex items-center justify-between font-mono text-xs tracking-[0.2em] text-[#4B5563]">
-                <span>{ready ? "CANVAS INITIALIZED" : "RENDERING DEPTH REALMS"}</span>
-                <span className="font-semibold text-[#0B0C10]">{progress}%</span>
-              </div>
-
-              {/* Expressive tapered brush stroke SVG bar */}
-              <div className="relative h-3 w-full overflow-hidden rounded-full bg-[#F1EFEA] p-[2px]">
-                <div
-                  className="h-full rounded-full transition-none"
-                  style={{
-                    width: `${progress}%`,
-                    background:
-                      "linear-gradient(90deg, #0B0C10 0%, #991B1B 48%, #E02B20 82%, #D97706 100%)",
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* Sound Gate Choice — Browser Autoplay Compliant */}
-            <div className="mt-9 min-h-[122px] w-full">
-              {ready ? (
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  className="flex flex-col items-center gap-3.5"
-                >
-                  <div className="flex w-full flex-col items-center justify-center gap-3 sm:flex-row">
+            {/* Morphing 1px Architectural Hairline -> Entry Actions */}
+            <div className="mt-10 flex min-h-[72px] w-full max-w-md items-center justify-center">
+              <AnimatePresence mode="wait">
+                {!ready ? (
+                  <motion.div
+                    key="preloader-hairline"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{
+                      opacity: 0,
+                      y: -6,
+                      transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
+                    }}
+                    className="flex w-full flex-col items-end gap-2.5"
+                  >
+                    <span className="font-mono text-xs tabular-nums tracking-[0.22em] text-[#4B5563]">
+                      {formattedProgress}
+                    </span>
+                    <div className="relative h-px w-full bg-neutral-200">
+                      <div
+                        className="absolute inset-y-0 left-0 bg-[#E02B20] transition-none"
+                        style={{ width: `${progress}%` }}
+                      />
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="preloader-actions"
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                    className="flex w-full flex-col items-center justify-center gap-3 sm:flex-row"
+                  >
                     <button
                       type="button"
                       onClick={enterWithSound}
-                      className="group inline-flex w-full cursor-pointer items-center justify-center gap-2.5 bg-[#E02B20] px-7 py-3.5 font-serif text-xs font-bold tracking-[0.2em] text-white uppercase shadow-[0_10px_28px_-8px_rgba(224,43,32,0.55)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#B91C1C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E02B20] sm:w-auto"
+                      className="inline-flex w-full cursor-pointer items-center justify-center gap-3 rounded-none bg-[#E02B20] px-7 py-3.5 font-serif text-xs font-bold tracking-[0.22em] text-white uppercase transition-colors duration-200 hover:bg-[#B91C1C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E02B20] sm:w-auto"
                     >
-                      <Volume2 className="h-4 w-4 transition-transform group-hover:scale-110" />
-                      <span>ENTER WORLD WITH SOUND ♪</span>
+                      <span
+                        className="flex h-3 items-end gap-[2px]"
+                        aria-hidden="true"
+                      >
+                        {SOUNDWAVE_BARS.map((bar, idx) => (
+                          <motion.span
+                            key={idx}
+                            className="h-full w-[1.5px] origin-bottom bg-white"
+                            animate={{ scaleY: [...bar.frames] }}
+                            transition={{
+                              duration: bar.duration,
+                              repeat: Infinity,
+                              repeatType: "mirror",
+                              ease: "easeInOut",
+                              delay: bar.delay,
+                            }}
+                          />
+                        ))}
+                      </span>
+                      <span>ENTER WITH AUDIO</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={enterSilently}
-                      className="inline-flex w-full cursor-pointer items-center justify-center gap-2 border border-[#0B0C10]/25 bg-white px-6 py-3.5 font-serif text-xs font-semibold tracking-[0.2em] text-[#0B0C10] uppercase transition-all duration-200 hover:border-[#0B0C10] hover:bg-[#F6F5F0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B0C10] sm:w-auto"
+                      className="inline-flex w-full cursor-pointer items-center justify-center rounded-none border border-[#121418]/25 bg-white px-6 py-3.5 font-serif text-xs font-semibold tracking-[0.22em] text-[#121418] uppercase transition-colors duration-200 hover:border-[#121418] hover:bg-[#F6F5F0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#121418] sm:w-auto"
                     >
-                      <VolumeX className="h-4 w-4 text-[#4B5563]" />
-                      <span>ENTER SILENTLY</span>
+                      <span>ENTER MUTED</span>
                     </button>
-                  </div>
-
-                  <p className="inline-flex items-center gap-1.5 text-xs text-[#6B7280]">
-                    <Sparkles className="h-3.5 w-3.5 text-[#D97706]" />
-                    <span>
-                      Adaptive studio ambient score &amp; tactile portal SFX — toggleable anytime in the top bar.
-                    </span>
-                  </p>
-                </motion.div>
-              ) : (
-                <div className="flex items-center justify-center pt-4 font-mono text-[11px] tracking-[0.22em] text-[#9CA3AF] uppercase">
-                  PREPARING AUDIO &amp; MULTI-PLANE CONCEPT ART...
-                </div>
-              )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </motion.div>

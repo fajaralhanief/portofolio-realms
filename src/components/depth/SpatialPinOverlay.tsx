@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 interface SpatialPinOverlayProps {
   pins: SpatialPin[];
   className?: string;
+  pinsContainerClassName?: string;
+  calloutClassName?: string;
 }
 
 const ACCENT_STYLES: Record<
@@ -48,7 +50,12 @@ const ACCENT_STYLES: Record<
   },
 };
 
-export function SpatialPinOverlay({ pins, className = "" }: SpatialPinOverlayProps) {
+export function SpatialPinOverlay({
+  pins,
+  className = "",
+  pinsContainerClassName,
+  calloutClassName,
+}: SpatialPinOverlayProps) {
   const [selectedPinId, setSelectedPinId] = useState<string | null>(pins[0]?.id ?? null);
   const { playPinPluck } = useSound();
 
@@ -59,59 +66,61 @@ export function SpatialPinOverlay({ pins, className = "" }: SpatialPinOverlayPro
   return (
     <div className={cn("pointer-events-none absolute inset-0 z-20", className)}>
       {/* Interactive ArenaNet Diamond Pins */}
-      {pins.map((pin, idx) => {
-        const isSelected = selectedPinId === pin.id;
-        const styles = ACCENT_STYLES[pin.accent];
-        return (
-          <button
-            key={pin.id}
-            type="button"
-            onClick={() => {
-              playPinPluck(idx);
-              setSelectedPinId(isSelected ? null : pin.id);
-            }}
-            style={{ left: `${pin.xPercent}%`, top: `${pin.yPercent}%` }}
-            aria-label={`Inspect blueprint node ${String(idx + 1).padStart(2, "0")}: ${pin.label}`}
-            aria-pressed={isSelected}
-            className="pointer-events-auto group absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E02B20]"
-          >
-            {/* Refined diamond node */}
-            <span
-              className={cn(
-                "relative flex h-7 w-7 items-center justify-center rounded-full border bg-white/92 transition-all duration-200",
-                styles.ring,
-                isSelected ? "scale-110 shadow-sm" : "group-hover:scale-110"
-              )}
+      <div className={cn("pointer-events-none", pinsContainerClassName ?? "absolute inset-0")}>
+        {pins.map((pin, idx) => {
+          const isSelected = selectedPinId === pin.id;
+          const styles = ACCENT_STYLES[pin.accent];
+          return (
+            <button
+              key={pin.id}
+              type="button"
+              onClick={() => {
+                playPinPluck(idx);
+                setSelectedPinId(isSelected ? null : pin.id);
+              }}
+              style={{ left: `${pin.xPercent}%`, top: `${pin.yPercent}%` }}
+              aria-label={`Inspect blueprint node ${String(idx + 1).padStart(2, "0")}: ${pin.label}`}
+              aria-pressed={isSelected}
+              className="pointer-events-auto group absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#E02B20]"
             >
+              {/* Refined diamond node */}
               <span
                 className={cn(
-                  "h-2 w-2 rotate-45 transition-transform",
-                  styles.dot,
-                  isSelected && "scale-110"
+                  "relative flex h-7 w-7 items-center justify-center rounded-full border bg-white/92 transition-all duration-200",
+                  styles.ring,
+                  isSelected ? "scale-110 shadow-sm" : "group-hover:scale-110"
                 )}
-              />
-              {!isSelected && (
+              >
                 <span
                   className={cn(
-                    "absolute inset-0 animate-ping rounded-full border opacity-25",
-                    styles.ring
+                    "h-2 w-2 rotate-45 transition-transform",
+                    styles.dot,
+                    isSelected && "scale-110"
                   )}
                 />
-              )}
-            </span>
+                {!isSelected && (
+                  <span
+                    className={cn(
+                      "absolute inset-0 animate-ping rounded-full border opacity-25",
+                      styles.ring
+                    )}
+                  />
+                )}
+              </span>
 
-            {/* Floating non-truncated label tag on hover/selection (desktop) */}
-            <span
-              className={cn(
-                "pointer-events-none absolute left-1/2 top-full mt-1.5 hidden w-max max-w-[220px] -translate-x-1/2 bg-[#0B0C10]/92 px-2.5 py-1 text-center font-mono text-[10px] font-medium leading-snug tracking-[0.04em] text-white transition-opacity sm:block",
-                isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-              )}
-            >
-              {pin.label}
-            </span>
-          </button>
-        );
-      })}
+              {/* Floating non-truncated label tag on hover/selection (desktop) */}
+              <span
+                className={cn(
+                  "pointer-events-none absolute left-1/2 top-full mt-1.5 hidden w-max max-w-[220px] -translate-x-1/2 bg-[#0B0C10]/92 px-2.5 py-1 text-center font-mono text-[10px] font-medium leading-snug tracking-[0.04em] text-white transition-opacity sm:block",
+                  isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                )}
+              >
+                {pin.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
       {/* Editorial Architectural Annotation Callout (bottom-left of artwork frame, zero truncation) */}
       <AnimatePresence mode="wait">
@@ -122,7 +131,10 @@ export function SpatialPinOverlay({ pins, className = "" }: SpatialPinOverlayPro
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 6 }}
             transition={{ duration: 0.2 }}
-            className="pointer-events-auto absolute bottom-3 left-3 right-3 z-30 border border-neutral-200/90 bg-white/95 px-4 py-3.5 shadow-[0_10px_28px_-14px_rgba(11,12,16,0.16)] backdrop-blur-sm sm:right-auto sm:w-[348px]"
+            className={cn(
+              "pointer-events-auto absolute bottom-3 left-3 right-3 z-30 border border-neutral-200/90 bg-white/95 px-4 py-3.5 shadow-[0_10px_28px_-14px_rgba(11,12,16,0.16)] backdrop-blur-sm sm:right-auto sm:w-[348px]",
+              calloutClassName
+            )}
           >
             <div className="flex items-stretch gap-3">
               {/* Crisp vertical crimson/teal accent rule */}

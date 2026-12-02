@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState, useCallback, useEffect } from "react";
+import React, { useRef, useState, useCallback, useEffect, useMemo } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -15,6 +15,10 @@ import { LivingFlockCanvas } from "@/components/ui/LivingFlockCanvas";
 import { DepthCompassHud } from "@/components/depth/DepthCompassHud";
 import { SpatialPinOverlay } from "@/components/depth/SpatialPinOverlay";
 import { RealmBlueprintDrawer } from "@/components/depth/RealmBlueprintDrawer";
+import {
+  SamuderaHarborDiorama,
+  type SamuderaDioramaLayerRefs,
+} from "@/components/depth/SamuderaHarborDiorama";
 import { DetentionSimulator } from "@/components/depth/simulators/DetentionSimulator";
 import { GatewaySwitcher } from "@/components/depth/simulators/GatewaySwitcher";
 import { SupplyChainTrigger } from "@/components/depth/simulators/SupplyChainTrigger";
@@ -83,6 +87,17 @@ export function DepthWorldStage() {
   const realm1UiRef = useRef<HTMLDivElement | null>(null);
   const realm2UiRef = useRef<HTMLDivElement | null>(null);
   const realm3UiRef = useRef<HTMLDivElement | null>(null);
+  const samuderaHarborRef = useRef<HTMLDivElement | null>(null);
+  const samuderaVesselRef = useRef<HTMLDivElement | null>(null);
+  const samuderaWavesRef = useRef<HTMLDivElement | null>(null);
+  const samuderaLayerRefs = useMemo<SamuderaDioramaLayerRefs>(
+    () => ({
+      harborRef: samuderaHarborRef,
+      vesselRef: samuderaVesselRef,
+      wavesRef: samuderaWavesRef,
+    }),
+    []
+  );
   const vistaTiltRef = useRef<HTMLDivElement | null>(null);
   const diveFactorRef = useRef<number>(0);
   const lastReportedProgressRef = useRef<number>(0);
@@ -142,6 +157,9 @@ export function DepthWorldStage() {
           const gL = gateLeftRef.current;
           const gR = gateRightRef.current;
           const stage = pinStageRef.current;
+          const harborEl = samuderaHarborRef.current;
+          const vesselEl = samuderaVesselRef.current;
+          const wavesEl = samuderaWavesRef.current;
           if (!a0 || !a1 || !a2 || !a3 || !u0 || !u1 || !u2 || !u3 || !gL || !gR || !stage) return;
 
           // Initial GPU-composited plane states (ZERO filter: blur!)
@@ -150,6 +168,20 @@ export function DepthWorldStage() {
           gsap.set([a1, a2, a3], { scale: 0.36, opacity: 0, force3D: true });
           gsap.set(u0, { autoAlpha: 1, y: 0, pointerEvents: "auto" });
           gsap.set([u1, u2, u3], { autoAlpha: 0, y: 20, pointerEvents: "none" });
+          if (harborEl && vesselEl && wavesEl) {
+            gsap.set(harborEl, {
+              scale: 1.24,
+              xPercent: 14,
+              yPercent: -3,
+              force3D: true,
+            });
+            gsap.set(vesselEl, {
+              xPercent: -18,
+              rotation: -0.6,
+              force3D: true,
+            });
+            gsap.set(wavesEl, { xPercent: 20, force3D: true });
+          }
 
           // Master Z-axis timeline normalized to 100 units (~30% dwell / ~70% deep dive per Realm cycle)
           const tl = gsap.timeline({
@@ -273,6 +305,53 @@ export function DepthWorldStage() {
           // REALM 01 DWELL (32.5 -> 41.5): Gentle 0.97 -> 1.03 breathing drift
           // -----------------------------------------------------------------
           tl.to(a1, { scale: 1.03, duration: 9.0, ease: "none", immediateRender: false }, 32.5);
+
+          // -----------------------------------------------------------------
+          // REALM 01 SAMUDERA HARBOR DIORAMA SCRUB (27.0 -> 47.0 = 0.270 -> 0.470)
+          // Bidirectional GPU-only 3-plane parallax: zoomed gantry cranes & golden
+          // sunset pull counter-right-to-left while vessel sails forward & waves surge.
+          // -----------------------------------------------------------------
+          if (harborEl && vesselEl && wavesEl) {
+            tl.fromTo(
+              harborEl,
+              { scale: 1.24, xPercent: 14, yPercent: -3 },
+              {
+                scale: 1.44,
+                xPercent: -16,
+                yPercent: 4,
+                duration: 20.0,
+                ease: "none",
+                force3D: true,
+                immediateRender: false,
+              },
+              27.0
+            )
+              .fromTo(
+                vesselEl,
+                { xPercent: -18, rotation: -0.6 },
+                {
+                  xPercent: 18,
+                  rotation: 0.5,
+                  duration: 20.0,
+                  ease: "none",
+                  force3D: true,
+                  immediateRender: false,
+                },
+                27.0
+              )
+              .fromTo(
+                wavesEl,
+                { xPercent: 20 },
+                {
+                  xPercent: -22,
+                  duration: 20.0,
+                  ease: "none",
+                  force3D: true,
+                  immediateRender: false,
+                },
+                27.0
+              );
+          }
 
           // -----------------------------------------------------------------
           // PORTAL DIVE 01 -> 02 (41.5 -> 63.5): Strict 3-Beat Choreography
@@ -431,12 +510,21 @@ export function DepthWorldStage() {
               <DesktopRealmArtPlane realm={realm2} />
             </div>
 
-            {/* Realm 01 Artwork */}
+            {/* Realm 01 Artwork (True-alpha 3-plane WebP diorama — NO mix-blend-multiply) */}
             <div
               ref={realm1ArtRef}
-              className="absolute inset-0 flex items-center justify-center px-8 pt-16 pb-6 mix-blend-multiply will-change-transform"
+              className="absolute inset-0 flex items-center justify-center px-8 pt-16 pb-6 will-change-transform"
             >
-              <DesktopRealmArtPlane realm={realm1} />
+              <DesktopRealmArtPlane
+                realm={realm1}
+                customArtwork={
+                  <SamuderaHarborDiorama
+                    alt={realm1.artworkAlt}
+                    layerRefs={samuderaLayerRefs}
+                    scrollMode="controlled"
+                  />
+                }
+              />
             </div>
 
             {/* Realm 00 Sanctuary Artwork + 2.5D Pointer Parallax */}
@@ -621,7 +709,7 @@ export function DepthWorldStage() {
           MOBILE & TABLET VERTICAL CONCEPT-ART CHAPTERS (< 1024px)
           Natural touch scrolling with zero pinning trap + full simulators!
           ===================================================================== */}
-      <div className="relative bg-[#FFFFFF] pt-16 lg:hidden">
+      <div className="relative overflow-x-clip bg-[#FFFFFF] pt-16 lg:hidden">
         {/* Realm 00 Hero Chapter */}
         <div
           id="mobile-realm-00"
@@ -701,14 +789,26 @@ export function DepthWorldStage() {
               </p>
 
               {/* Artwork + Interactive Spatial Pins */}
-              <div className="relative my-5 min-h-[260px] w-full bg-white py-2">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={realm.artwork}
-                  alt={realm.artworkAlt}
-                  className="art-seamless-multiply mx-auto w-full object-contain"
-                />
-                <SpatialPinOverlay pins={realm.pins} />
+              <div className="relative my-5 w-full bg-white py-2">
+                {realm.index === 1 ? (
+                  <div className="relative aspect-[16/9] w-full overflow-visible">
+                    <SamuderaHarborDiorama
+                      alt={realm.artworkAlt}
+                      scrollMode="mobile"
+                    />
+                    <SpatialPinOverlay pins={realm.pins} />
+                  </div>
+                ) : (
+                  <div className="relative min-h-[260px] w-full">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={realm.artwork}
+                      alt={realm.artworkAlt}
+                      className="art-seamless-multiply mx-auto w-full object-contain"
+                    />
+                    <SpatialPinOverlay pins={realm.pins} />
+                  </div>
+                )}
               </div>
 
               <p className="text-sm leading-relaxed text-neutral-700 text-pretty">
@@ -757,18 +857,28 @@ export function DepthWorldStage() {
 /* ============================================================================
    Desktop Realm Planes (Decoupled Artwork z-10 + UI/Pins/Simulator z-30)
    ============================================================================ */
-function DesktopRealmArtPlane({ realm }: { realm: DepthRealm }) {
+function DesktopRealmArtPlane({
+  realm,
+  customArtwork,
+}: {
+  realm: DepthRealm;
+  customArtwork?: React.ReactNode;
+}) {
   return (
     <div className="mx-auto grid h-full max-h-[840px] w-full max-w-[1260px] grid-cols-12 items-center gap-6 xl:pr-52">
       {/* Left 7 Columns: Living Concept-Art Canvas */}
       <div className="relative col-span-7 flex h-full max-h-[76vh] flex-col justify-center">
         <div className="relative flex h-full w-full items-center justify-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={realm.artwork}
-            alt={realm.artworkAlt}
-            className="art-seamless-multiply max-h-[72vh] w-full object-contain"
-          />
+          {customArtwork ?? (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={realm.artwork}
+                alt={realm.artworkAlt}
+                className="art-seamless-multiply max-h-[72vh] w-full object-contain"
+              />
+            </>
+          )}
         </div>
       </div>
       <div className="col-span-5" aria-hidden="true" />
@@ -788,7 +898,15 @@ function DesktopRealmUiPlane({
       {/* Left 7 Columns: Interactive Spatial Pins aligned over the Artwork Canvas */}
       <div className="relative col-span-7 flex h-full max-h-[76vh] flex-col justify-center">
         <div className="relative flex h-full w-full items-center justify-center">
-          <SpatialPinOverlay pins={realm.pins} />
+          {realm.index === 1 ? (
+            <SpatialPinOverlay
+              pins={realm.pins}
+              className="flex items-center justify-center"
+              pinsContainerClassName="relative aspect-[16/9] w-full"
+            />
+          ) : (
+            <SpatialPinOverlay pins={realm.pins} />
+          )}
         </div>
       </div>
 

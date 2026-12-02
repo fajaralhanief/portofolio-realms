@@ -167,8 +167,8 @@ export const DEPTH_REALMS: DepthRealm[] = [
         category: "WORKFLOW CORE",
         detail:
           "Governs Bill of Lading workflows across charge calculation, invoicing, payment reconciliation, credit notes, and tax validation rules.",
-        xPercent: 27,
-        yPercent: 56,
+        xPercent: 22,
+        yPercent: 36,
         accent: "crimson",
       },
       {
@@ -177,8 +177,8 @@ export const DEPTH_REALMS: DepthRealm[] = [
         category: "BUSINESS RULES",
         detail:
           "Computes container detention and storage charges dynamically from freetime windows, usage duration, live container status, and payment history.",
-        xPercent: 50,
-        yPercent: 48,
+        xPercent: 48,
+        yPercent: 52,
         accent: "teal",
       },
       {
@@ -187,8 +187,8 @@ export const DEPTH_REALMS: DepthRealm[] = [
         category: "DATABASE PERFORMANCE",
         detail:
           "Refactored and tuned complex relational queries joining Bills of Lading, container registries, tiered tariffs, vessel schedules, and tax tables.",
-        xPercent: 68,
-        yPercent: 61,
+        xPercent: 64,
+        yPercent: 74,
         accent: "gold",
       },
       {
@@ -198,7 +198,7 @@ export const DEPTH_REALMS: DepthRealm[] = [
         detail:
           "Exchanges financial settlements with external platforms via REST APIs and CSV pipelines while generating dynamic multi-currency invoices via JasperReports.",
         xPercent: 78,
-        yPercent: 39,
+        yPercent: 34,
         accent: "cobalt",
       },
     ],
