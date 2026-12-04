@@ -292,9 +292,9 @@ export const DEPTH_REALMS: DepthRealm[] = [
     company: "PT Bosnet Distribution Indonesia",
     role: "Software Developer",
     period: "Jun 2021 – Aug 2021",
-    artwork: "/art/realm3-bosnet-arteries.png",
+    artwork: "/art/bosnet-fmcg-ecosystem.jpg",
     artworkAlt:
-      "Sumi-e ink and watercolor concept art of archipelago supply-chain distribution hubs linked by vermilion, cobalt, and gold kinetic arteries",
+      "Sumi-e ink and watercolor concept art of an FMCG distribution ecosystem connecting a principal plant, command tower mega-WMS, regional fleet depot, and retail cluster via crimson, cobalt, and amber-gold highway arteries",
     accentHex: "#1D4ED8",
     accentName: "cobalt",
     overview:
@@ -313,8 +313,8 @@ export const DEPTH_REALMS: DepthRealm[] = [
         category: "SUPPLY CHAIN",
         detail:
           "Enterprise procurement and inventory replenishment modules powering regional FMCG principal distribution depots.",
-        xPercent: 25,
-        yPercent: 34,
+        xPercent: 32,
+        yPercent: 27,
         accent: "crimson",
       },
       {
@@ -323,8 +323,8 @@ export const DEPTH_REALMS: DepthRealm[] = [
         category: "BACKEND CORE",
         detail:
           "Engineered, refactored, and stabilized mission-critical C# / .NET business modules backed by relational SQL storage.",
-        xPercent: 55,
-        yPercent: 36,
+        xPercent: 68,
+        yPercent: 27,
         accent: "cobalt",
       },
       {
@@ -333,8 +333,8 @@ export const DEPTH_REALMS: DepthRealm[] = [
         category: "QUALITY ASSURANCE",
         detail:
           "Supported thorough REST endpoint verification, regression collections, and technical API documentation via Postman.",
-        xPercent: 28,
-        yPercent: 67,
+        xPercent: 26,
+        yPercent: 58,
         accent: "gold",
       },
       {
@@ -343,8 +343,8 @@ export const DEPTH_REALMS: DepthRealm[] = [
         category: "DISTRIBUTION ENGINE",
         detail:
           "Maintained high-reliability order execution, dispatch, and settlement workflows across archipelago distribution networks.",
-        xPercent: 76,
-        yPercent: 61,
+        xPercent: 73,
+        yPercent: 66,
         accent: "teal",
       },
     ],

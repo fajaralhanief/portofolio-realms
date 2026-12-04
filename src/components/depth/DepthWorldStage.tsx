@@ -19,6 +19,12 @@ import {
   SamuderaHarborDiorama,
   type SamuderaDioramaLayerRefs,
 } from "@/components/depth/SamuderaHarborDiorama";
+import {
+  BosnetDistributionStage,
+  addBosnetScrubToTimeline,
+  initBosnetLayerRefs,
+  type BosnetStageLayerRefs,
+} from "@/components/depth/BosnetDistributionStage";
 import { DetentionSimulator } from "@/components/depth/simulators/DetentionSimulator";
 import { GatewaySwitcher } from "@/components/depth/simulators/GatewaySwitcher";
 import { SupplyChainTrigger } from "@/components/depth/simulators/SupplyChainTrigger";
@@ -95,6 +101,15 @@ export function DepthWorldStage() {
       harborRef: samuderaHarborRef,
       vesselRef: samuderaVesselRef,
       wavesRef: samuderaWavesRef,
+    }),
+    []
+  );
+  const bosnetZoomRef = useRef<HTMLDivElement | null>(null);
+  const bosnetSvgRef = useRef<SVGSVGElement | null>(null);
+  const bosnetLayerRefs = useMemo<BosnetStageLayerRefs>(
+    () => ({
+      zoomLayerRef: bosnetZoomRef,
+      svgRef: bosnetSvgRef,
     }),
     []
   );
@@ -182,6 +197,7 @@ export function DepthWorldStage() {
             });
             gsap.set(wavesEl, { xPercent: 20, force3D: true });
           }
+          initBosnetLayerRefs(bosnetLayerRefs);
 
           // Master Z-axis timeline normalized to 100 units (~30% dwell / ~70% deep dive per Realm cycle)
           const tl = gsap.timeline({
@@ -431,6 +447,12 @@ export function DepthWorldStage() {
           // -----------------------------------------------------------------
           tl.to(a3, { scale: 1.03, duration: 8.5, ease: "none", immediateRender: false }, 91.5);
 
+          // -----------------------------------------------------------------
+          // REALM 03 BOSNET SMART-ROUTING SCRUB (86.75 -> 100.0 = 0.8675 -> 1.0)
+          // Bidirectional convoy light-pulses, telemetry nodes & 1.0 -> 1.05 zoom.
+          // -----------------------------------------------------------------
+          addBosnetScrubToTimeline(tl, bosnetLayerRefs, 86.75, 13.25);
+
           return () => {
             triggerRef.current = null;
           };
@@ -499,7 +521,17 @@ export function DepthWorldStage() {
               ref={realm3ArtRef}
               className="absolute inset-0 flex items-center justify-center px-8 pt-16 pb-6 mix-blend-multiply will-change-transform"
             >
-              <DesktopRealmArtPlane realm={realm3} />
+              <DesktopRealmArtPlane
+                realm={realm3}
+                customArtwork={
+                  <BosnetDistributionStage
+                    src={realm3.artwork}
+                    alt={realm3.artworkAlt}
+                    layerRefs={bosnetLayerRefs}
+                    scrollMode="controlled"
+                  />
+                }
+              />
             </div>
 
             {/* Realm 02 Artwork */}
@@ -801,6 +833,18 @@ export function DepthWorldStage() {
                       scrollMode="mobile"
                     />
                   </SpatialPinOverlay>
+                ) : realm.index === 3 ? (
+                  <SpatialPinOverlay
+                    pins={realm.pins}
+                    calloutPlacement="below"
+                    artworkContainerClassName="relative aspect-video w-full"
+                  >
+                    <BosnetDistributionStage
+                      src={realm.artwork}
+                      alt={realm.artworkAlt}
+                      scrollMode="mobile"
+                    />
+                  </SpatialPinOverlay>
                 ) : (
                   <SpatialPinOverlay
                     pins={realm.pins}
@@ -899,17 +943,26 @@ function DesktopRealmUiPlane({
   realm: DepthRealm;
   onInspectBlueprint: () => void;
 }) {
+  const isRealm1 = realm.index === 1;
+  const isRealm3 = realm.index === 3;
+
   return (
     <div className="mx-auto grid h-full max-h-[840px] w-full max-w-[1260px] grid-cols-12 items-center gap-6 xl:pr-52">
       {/* Left 7 Columns: Interactive Spatial Pins aligned over the Artwork Canvas */}
       <div className="relative col-span-7 flex h-full max-h-[76vh] flex-col justify-center">
         <div className="relative flex h-full w-full items-center justify-center">
-          {realm.index === 1 ? (
+          {isRealm1 ? (
             <SpatialPinOverlay
               pins={realm.pins}
               className="flex items-center justify-center"
               pinsContainerClassName="relative aspect-[16/9] w-full"
-              calloutClassName="-bottom-16 lg:-bottom-20"
+              calloutClassName="lg:bottom-3"
+            />
+          ) : isRealm3 ? (
+            <SpatialPinOverlay
+              pins={realm.pins}
+              className="flex items-center justify-center"
+              pinsContainerClassName="relative aspect-video w-full"
             />
           ) : (
             <SpatialPinOverlay pins={realm.pins} />
@@ -918,22 +971,37 @@ function DesktopRealmUiPlane({
       </div>
 
       {/* Right 5 Columns: Realm Header + Interactive Domain Simulator + Blueprint Drawer CTA */}
-      <div className="col-span-5 flex flex-col gap-4">
+      <div className={cn("col-span-5 flex flex-col gap-4", isRealm1 && "lg:gap-2.5")}>
         <div>
           <p className="font-serif text-[11px] font-semibold tracking-[0.22em] text-[#E02B20] uppercase">
             {formatRealmDomain(realm.depthLabel)}{" "}
             <span className="text-neutral-400">· {realm.period}</span>
           </p>
 
-          <h2 className="mt-1.5 font-display text-3xl font-extrabold leading-[0.95] tracking-[-0.015em] text-[#0B0C10] uppercase text-balance xl:text-[2.4rem]">
+          <h2
+            className={cn(
+              "mt-1.5 font-display text-3xl font-extrabold leading-[0.95] tracking-[-0.015em] text-[#0B0C10] uppercase text-balance xl:text-[2.4rem]",
+              isRealm1 && "lg:mt-1"
+            )}
+          >
             {realm.title}
           </h2>
 
-          <p className="mt-1.5 text-xs font-semibold text-[#0B0C10]">
+          <p
+            className={cn(
+              "mt-1.5 text-xs font-semibold text-[#0B0C10]",
+              isRealm1 && "lg:mt-1"
+            )}
+          >
             {realm.role}{" "}
             <span className="font-normal text-neutral-500">— {realm.company}</span>
           </p>
-          <p className="mt-2 text-xs leading-relaxed text-neutral-600 text-pretty">
+          <p
+            className={cn(
+              "mt-2 text-xs leading-relaxed text-neutral-600 text-pretty",
+              isRealm1 && "lg:mt-1.5"
+            )}
+          >
             {realm.overview}
           </p>
         </div>
@@ -942,8 +1010,18 @@ function DesktopRealmUiPlane({
         {renderSimulator(realm.simulatorType)}
 
         {/* Complete Stack Specification + Inspect Blueprint Action */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] tracking-[0.05em] text-neutral-500">
+        <div
+          className={cn(
+            "flex flex-wrap items-center justify-between gap-3 pt-0.5",
+            isRealm1 && "lg:gap-2 lg:pt-0"
+          )}
+        >
+          <div
+            className={cn(
+              "flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] tracking-[0.05em] text-neutral-500",
+              isRealm1 && "lg:gap-y-0.5"
+            )}
+          >
             {realm.stack.map((tech, idx) => (
               <React.Fragment key={tech}>
                 {idx > 0 && (
