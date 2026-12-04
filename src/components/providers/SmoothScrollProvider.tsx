@@ -23,6 +23,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   const scrollVelocityRef = useRef<number>(0);
   const isProgrammaticScrollRef = useRef<boolean>(false);
   const programmaticUntilRef = useRef<number>(0);
+  const isScrollLockedRef = useRef<boolean>(false);
 
   useEffect(() => {
     const MAX_PX_PER_SEC = 620;
@@ -63,6 +64,12 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     const update = (time: number) => {
       const lenis = lenisRef.current?.lenis;
       if (!lenis) return;
+
+      if (isScrollLockedRef.current || lenis.isStopped) {
+        resetDepthScrollState();
+        lenis.raf(time * 1000);
+        return;
+      }
 
       const now = performance.now();
       const isProgrammatic =
@@ -150,9 +157,21 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     // Time-based speed governor (620px/s, 95px window) + Realm checkpoint momentum latch
     // active inside #depth-world on desktop so rapid wheel/trackpad spam cannot skip Realms.
     const onWheel = (e: WheelEvent) => {
-      if (!e.isTrusted || e.ctrlKey || window.innerWidth < 1024) return;
-      const targetEl = e.target instanceof Element ? e.target : null;
-      if (targetEl?.closest('[role="dialog"], [data-lenis-prevent]')) return;
+      if (!e.isTrusted || e.ctrlKey) return;
+      const targetEl =
+        e.target instanceof Element
+          ? e.target
+          : e.target instanceof Node
+            ? e.target.parentElement
+            : null;
+      if (
+        targetEl?.closest(
+          '[role="dialog"], [data-lenis-prevent], [data-lenis-prevent-wheel]'
+        )
+      ) {
+        return;
+      }
+      if (isScrollLockedRef.current || window.innerWidth < 1024) return;
 
       const metrics = getDepthWorldMetrics();
       if (!metrics) return;
@@ -255,6 +274,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   );
 
   const lockScroll = useCallback(() => {
+    isScrollLockedRef.current = true;
     lenisRef.current?.lenis?.stop();
     if (typeof document !== "undefined") {
       document.documentElement.style.overflow = "hidden";
@@ -262,6 +282,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   }, []);
 
   const unlockScroll = useCallback(() => {
+    isScrollLockedRef.current = false;
     if (typeof document !== "undefined") {
       document.documentElement.style.overflow = "";
     }
@@ -283,6 +304,9 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
           smoothWheel: true,
           wheelMultiplier: 0.88,
           touchMultiplier: 1.4,
+          prevent: (node: HTMLElement) =>
+            node.getAttribute("role") === "dialog" ||
+            node.hasAttribute("data-lenis-prevent"),
         }}
       >
         {children}
